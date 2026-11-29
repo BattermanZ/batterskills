@@ -7,7 +7,7 @@ metadata:
 
 # Bambu Studio: print prep for the X2D
 
-The printer is a Bambu Lab X2D, driven from Bambu Studio on the Mac. The job is to get each plate of a project to print as well as it can while trusting the designer's layout: read the project file, read the printer, change only what helps the parts on that plate, prove each change in the sliced preview, and leave the Send button to the user.
+The printer is a Bambu Lab X2D, driven from Bambu Studio on the Mac, or from BatterCode (how: battercad `AGENTS.md`, "Bambu Studio's window on BatterCode"). The job is to get each plate of a project to print as well as it can while trusting the designer's layout: read the project file, read the printer, change only what helps the parts on that plate, prove each change in the sliced preview, and send it once the user has said to start that print.
 
 ## Steps
 
@@ -21,7 +21,7 @@ The printer is a Bambu Lab X2D, driven from Bambu Studio on the Mac. The job is 
 
 5. **Slice and verify in the preview.** Slice the plate, then check in Preview: the layer count against the part height, layer 1 of any bed-face inlay zoomed in until line edges show (bed visible between colours is a gap), where the seams land, and the time and weight. Done when each change from step 3 is visible in the preview, or you have said why it is not.
 
-6. **Hand over the send.** Check the Send print job dialog against Send dialog below. Clicking Send is the user's. Once the plate is sent, give the user the revert list from step 4 for every setting that would hurt another plate; the user reverts it or asks you to.
+6. **Send.** Sending needs the user's go for that print ("start the print"); "prepare" alone ends at a plate ready to send and an offer to start it. With the go, see the plate empty and the printer idle on the Device tab's camera, check the Send print job dialog against Send dialog below, and click Send. Done when the Device tab shows the job running and, on the live camera, its first layer lying flat. Without the go, or when Bambu Studio is out of reach, the send is the user's. Once the plate is sent, give the user the revert list from step 4 for every setting that would hurt another plate; the user reverts it or asks you to.
 
 ## The X2D in Bambu Studio
 
@@ -29,6 +29,7 @@ The printer is a Bambu Lab X2D, driven from Bambu Studio on the Mac. The job is 
 - **Speeds are per nozzle.** The Speed tab has a sub-tab per nozzle: M1 (left, direct drive) and A1 (right, auxiliary), each with its own values. Set a speed on the tab of the nozzle that prints that filament. Bambu caps A1 at 200 mm/s and 1000 mm/s² acceleration.
 - **The AMS feeds the left nozzle only.** It sits on the buffer's upper inlet, so its 4 slots go to M1, and A1 takes the one filament on the external spool. A 5-colour plate is 4 AMS colours plus 1 external.
 - **Filament grouping decides the nozzle.** Filament-saving mode (the default) sends A1 whichever filament saves the most purge, which may not be the one already on the external spool. After slicing, read Filament grouping and tell the user which filament goes on the external holder and which AMS slots the rest take. The Send dialog cannot move a filament to the other nozzle, so a grouping the user dislikes is fixed with Regroup filament, Custom, and a new slice.
+- **The camera's colours are off**: Cocoa Brown PLA shows as light beige. Judge a filament's identity by the AMS slot the Device tab shows feeding and the nozzle temperature, and use the camera for shape, adhesion and an empty plate.
 - **A1 reaches less of the plate**: X 235.5 mm and Z 256 mm, against 256 and 260 for M1. Bambu lists PETG and PLA Silk as "print with caution" on A1, so put PETG on M1 and PLA on A1.
 - **Scarf seam lives in the filament profile.** In Quality, Seam, tick "Override filament scarf seam setting"; a "Scarf seam type" row appears; set it to Contour (outer wall).
 
