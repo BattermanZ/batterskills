@@ -2,7 +2,7 @@
 name: bambu-studio
 description: "Prepare a print in Bambu Studio for the user's Bambu Lab X2D. Use when the user has a 3mf or MakerWorld model to print, asks about slicer settings or print quality (layer height, seams, ironing, first layer, colour-change waste), or wants a plate checked before sending it."
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # Bambu Studio: print prep for the X2D
@@ -21,7 +21,7 @@ The printer is a Bambu Lab X2D, driven from Bambu Studio on the Mac, or from Bat
 
 5. **Slice and verify in the preview.** Slice the plate, then check in Preview: the layer count against the part height, layer 1 of any bed-face inlay zoomed in until line edges show (bed visible between colours is a gap), where the seams land, and the time and weight. Done when each change from step 3 is visible in the preview, or you have said why it is not.
 
-6. **Send.** Sending needs the user's go for that print ("start the print"); "prepare" alone ends at a plate ready to send and an offer to start it. With the go, see the plate empty and the printer idle on the Device tab's camera, check the Send print job dialog against Send dialog below, and click Send. Done when the Device tab shows the job running and, on the live camera, its first layer lying flat. Without the go, or when Bambu Studio is out of reach, the send is the user's. Once the plate is sent, give the user the revert list from step 4 for every setting that would hurt another plate; the user reverts it or asks you to.
+6. **Send.** Sending needs the user's go for that print ("start the print"); "prepare" alone ends at a plate ready to send and an offer to start it. A part of ours (battercad `parts/`) also needs the user's yes to its approval picture: run `tools/cad approved <part>` in battercad for every part on the plate, and stop when one exits 1 or the project was made from any file it does not name. The go to start is never that yes. A reprint from a `-bambu.3mf` saved before 2026-11-29 of a model the user has already had in hand passes without it; `first-print-wrong-ends-bambu.3mf` never prints. With the go, see the plate empty and the printer idle on the Device tab's camera, check the Send print job dialog against Send dialog below, and click Send. Done when the Device tab shows the job running and, on the live camera, its first layer lying flat. Without the go, or when Bambu Studio is out of reach, the send is the user's. Once the plate is sent, give the user the revert list from step 4 for every setting that would hurt another plate; the user reverts it or asks you to.
 
 ## The X2D in Bambu Studio
 
