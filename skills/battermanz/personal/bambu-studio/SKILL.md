@@ -2,7 +2,7 @@
 name: bambu-studio
 description: "Prepare a print in Bambu Studio for the user's Bambu Lab X2D. Use when the user has a 3mf or MakerWorld model to print, asks about slicer settings or print quality (layer height, seams, ironing, first layer, colour-change waste), or wants a plate checked before sending it."
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Bambu Studio: print prep for the X2D
@@ -58,6 +58,9 @@ The printer is a Bambu Lab X2D, driven from Bambu Studio on the Mac, or from Bat
 **Supports in a second filament** (PETG under PLA, so the support parts cleanly):
 - Setting a PETG support or interface filament under PLA brings up a Suggestion with Bambu's settings for the pair (Tree Hybrid, 35°, top Z distance 0, interlaced interface, 5 mm first-layer expansion). Take them: the zero gap is what makes the release clean. Bambu also warns that PETG is "not recommended for support base".
 - Put only the interface in PETG and the support body in the part's filament. A whole PETG support swaps filament on every layer it prints. Bedside-shelf test, 2026-11-28: whole support in PETG 37.7 g, 3h15, 208 changes, 23 g of tower; PETG interface only 24.1 g, 2h38, 8 changes.
+- Trees start beside the part and lean over it. Before sending, step the preview through every support layer up to the contact layer and look at how far the branches lean and how thin they end. Under a wide overhang (over 20 mm), slice a support that stands on the part below as well (Normal), with the same PETG interface, and compare both with the user. Bedside shelf, 2026-11-29: Tree Hybrid with 3 mm branches under two 45 mm hook arms; a few of about 70 tips failed on one hook and held on the other, cause not found. Normal supports there are untried.
+- A test piece for supports covers the full width of the overhang. The shelf's 20 mm slice passed and proved nothing about 45 mm.
+- A clean first layer says nothing about tall supports. When sending, give the user the clock time of the contact layer, to look at the camera about 20 minutes before it, while a pause or a stop still helps. Judge supports on the camera zoomed in, branch by branch.
 - The 5 mm expansion widens each tree's foot, and the feet of parts placed about 15 mm apart collide on layer 1 ("Conflicts of gcode paths"). Space the parts further apart.
 - With only a few changes, both filaments on M1 from the AMS beat a split across nozzles, since A1 is capped at 200 mm/s and 1000 mm/s²: 1h14 against 1h37 on the same plate. For a test where speed matters, the prime tower can go off (a warning, flaws possible at the changes; the purge stays): 59 min against 1h14.
 
