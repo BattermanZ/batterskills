@@ -2,12 +2,12 @@
 name: bambu-studio
 description: "Prepare a print in Bambu Studio for the user's Bambu Lab X2D. Use when the user has a 3mf or MakerWorld model to print, asks about slicer settings or print quality (layer height, seams, ironing, first layer, colour-change waste), or wants a plate checked before sending it."
 metadata:
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 
 # Bambu Studio: print prep for the X2D
 
-The printer is a Bambu Lab X2D, driven from Bambu Studio on the Mac, or from BatterCode (how: battercad `AGENTS.md`, "Bambu Studio's window on BatterCode"). The job is to get each plate of a project to print as well as it can while trusting the designer's layout: read the project file, read the printer, change only what helps the parts on that plate, prove each change in the sliced preview, and send it once the user has said to start that print.
+The printer is a Bambu Lab X2D, driven from Bambu Studio on the Mac, or from BatterCode (how: battercad `docs/bambu-studio-on-battercode.md`, "Bambu Studio's window on BatterCode"). The job is to get each plate of a project to print as well as it can while trusting the designer's layout: read the project file, read the printer, change only what helps the parts on that plate, prove each change in the sliced preview, and send it once the user has said to start that print.
 
 ## Steps
 
@@ -58,6 +58,9 @@ The printer is a Bambu Lab X2D, driven from Bambu Studio on the Mac, or from Bat
 **Supports in a second filament** (PETG under PLA, so the support parts cleanly):
 - Setting a PETG support or interface filament under PLA brings up a Suggestion with Bambu's settings for the pair (Tree Hybrid, 35°, top Z distance 0, interlaced interface, 5 mm first-layer expansion). Take them: the zero gap is what makes the release clean. Bambu also warns that PETG is "not recommended for support base".
 - Put only the interface in PETG and the support body in the part's filament. A whole PETG support swaps filament on every layer it prints. Bedside-shelf test, 2026-11-28: whole support in PETG 37.7 g, 3h15, 208 changes, 23 g of tower; PETG interface only 24.1 g, 2h38, 8 changes.
+- **Bambu's settings for PETG under PLA: try on a test piece first.** From [its guide](https://wiki.bambulab.com/en/filament-acc/filament/h2d-pla-and-petg-mutual-support) (read with Tavily on 2026-11-30, the plain reader gets nothing): PLA Basic nozzle 230 °C on all layers; PETG Basic nozzle at its default, PETG HF 265 °C on all layers; plate 60 °C for both; PETG max volumetric speed 10 mm³/s; PETG as the interface only; both filaments dry; door or top cover open.
+  - Limits: PLA Basic with PETG Basic or PETG HF only, so not Matte, Silk or Wood. Written for the H2D and silent on the X2D. 230 °C applies to the whole part and may change its visible surface.
+  - Bedside shelf v1 printed without them: PLA at 220 °C, plate 55 and 70 °C, PETG at 15 mm³/s. Its failed branches were PLA and broke by layer 194, before the first PETG at layer 207, so the PETG side was not the cause.
 - Trees start beside the part and lean over it. Before sending, step the preview through every support layer up to the contact layer and look at how far the branches lean and how thin they end. Under a wide overhang (over 20 mm), slice a support that stands on the part below as well (Normal), with the same PETG interface, and compare both with the user. Bedside shelf, 2026-11-29: Tree Hybrid with 3 mm branches under two 45 mm hook arms; a few of about 70 tips failed on one hook and held on the other, cause not found. Normal supports there are untried.
 - A test piece for supports covers the full width of the overhang. The shelf's 20 mm slice passed and proved nothing about 45 mm.
 - A clean first layer says nothing about tall supports. When sending, give the user the clock time of the contact layer, to look at the camera about 20 minutes before it, while a pause or a stop still helps. Judge supports on the camera zoomed in, branch by branch.
