@@ -83,6 +83,8 @@ Anything else is a stop: ask the user to resolve or explicitly include the pre-e
 
 **Read the ledger whole**: the body and every comment. The brief specifying the work, and the decisions that reshaped it, are often comments, so an issue read from its body alone can miss the contract entirely.
 
+**Open with a TL;DR.** Once the work is read, and before step 3 changes anything, give the user a TL;DR of at most five plain-language lines under the heading `TL;DR #<n>: <title>` (the spec's name for spec work): what the problem is, as the user would notice it, and what the fix will be, as the change you plan and where it lands. Write it for a reader who is not a developer. It informs and asks nothing: carry on to step 3 in the same turn. A handover that resumes at step 6 gives the same TL;DR from its ledger before shipping.
+
 Issue work requires a tracker the repo's instructions name and working access to it. If the instructions name none, or name several without saying which leads, ask the user. If access fails, stop before claiming or changing anything. Do not substitute a tracker the repo did not name.
 
 ## 3. Implement and check
