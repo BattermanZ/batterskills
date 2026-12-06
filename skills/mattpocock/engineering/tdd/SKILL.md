@@ -21,7 +21,7 @@ A **seam** is the public boundary you test at: the interface where you observe b
 
 **Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
-Ask: "What's the public interface, and which seams should we test?"
+Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
 
 A calling skill may settle the seams instead of the user. Under `/implement` or `/implement-spec`, use the seams that skill settles (the ones the issue or spec records, else the agent's own pick) and records in its ledger or report; that record is the confirmation, so do not ask. Run on its own, this skill still asks.
 

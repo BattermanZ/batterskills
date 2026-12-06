@@ -9,7 +9,7 @@ Three-axis review of the complete change since a fixed point, including committe
 - **Spec**: does the code faithfully implement the originating issue / spec?
 - **Defects**: does the code give a wrong result on a path that can be reached?
 
-The axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
+The axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
 Read the repo's `AGENTS.md` and `AGENTS.local.md` if present for its issue-tracker instructions and coding-standards pointers. Follow the references they name. Ask the user only when steps 2 or 3 below find no pointer in either instruction file. An explicit statement that there is no separate standards document is sufficient.
 
@@ -64,6 +64,8 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
 ### 4. Spawn the sub-agents in parallel
+
+Issue the sub-agent calls together, in the foreground, and aggregate the reports they return.
 
 **Standards sub-agent prompt** includes:
 
