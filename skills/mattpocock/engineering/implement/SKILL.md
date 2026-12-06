@@ -83,11 +83,11 @@ Anything else is a stop: ask the user to resolve or explicitly include the pre-e
 
 **Read the ledger whole**: the body and every comment. The brief specifying the work, and the decisions that reshaped it, are often comments, so an issue read from its body alone can miss the contract entirely.
 
-**Open with a TL;DR.** Once the work is read, and before step 3 changes anything, give the user a TL;DR of at most five plain-language lines under the heading `TL;DR #<n>: <title>` (the spec's name for spec work): what the problem is, as the user would notice it, and what the fix will be, as the change you plan and where it lands. Write it for a reader who is not a developer. It informs and asks nothing: carry on to step 3 in the same turn. A handover that resumes at step 6 gives the same TL;DR from its ledger before shipping.
-
 Issue work requires a tracker the repo's instructions name and working access to it. If the instructions name none, or name several without saying which leads, ask the user. If access fails, stop before claiming or changing anything. Do not substitute a tracker the repo did not name.
 
 ## 3. Implement and check
+
+**First, write the TL;DR**, before any tool call that changes something. The user watches the session to learn what each ticket is about, and this message is how they find out. Under the heading `TL;DR #<n>: <title>` (the spec's name for spec work), write at most five plain-language lines for a reader who is not a developer: what the problem is, as the user would notice it, and what the fix will be, as the change you plan and where it lands. It informs and asks nothing, so carry on in the same turn. A handover that resumes at step 6 writes the same TL;DR from its ledger before shipping.
 
 Implement the agreed work without reopening its design. Call the Skill tool with "tdd" where possible. Where the issue or spec already records the seams under test, use those. Otherwise choosing them is your call in this run, not a question for the user. Either way, before the first test, write the seams in the issue's ledger (or the final report for spec work) and carry on. That record is the agreement `tdd` asks for, so do not stop to confirm it. A bug whose ledger records a reproduction starts its fix from that reproduction, with no fresh one first; the failing test the fix begins from is part of the fix. As you go, run the quick checks: typechecking, the formatter and linter where they are fast, and the focused tests around the change.
 
