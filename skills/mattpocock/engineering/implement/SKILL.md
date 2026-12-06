@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 Implement exactly one issue or spec through to a pushed commit. For issue work, the issue is the completion ledger.
 
+When given a ticket, fetch it, read it whole, and before anything else open with `TL;DR #<n>: <title>`: what the problem is and what the fix will be, in at most five plain lines.
+
 ## Running without questions, and running now
 
 **"Stop asking" means carry on to the end.** When the user says to stop asking, or that nothing needs their approval until the end, keep working through step 6 (and step 7 where it applies) with no further questions: take your recommended default on each open point and record it in the issue's ledger, or the final report for spec work. The ticket, its branch and its work are kept until step 6 ships them. Abandoning the ticket, or deleting its branch or work, takes the user's explicit "stop", "abandon" or "drop this ticket".
@@ -86,8 +88,6 @@ Anything else is a stop: ask the user to resolve or explicitly include the pre-e
 Issue work requires a tracker the repo's instructions name and working access to it. If the instructions name none, or name several without saying which leads, ask the user. If access fails, stop before claiming or changing anything. Do not substitute a tracker the repo did not name.
 
 ## 3. Implement and check
-
-**First, write the TL;DR**, before any tool call that changes something. The user watches the session to learn what each ticket is about, and this message is how they find out. Under the heading `TL;DR #<n>: <title>` (the spec's name for spec work), write at most five plain-language lines for a reader who is not a developer: what the problem is, as the user would notice it, and what the fix will be, as the change you plan and where it lands. It informs and asks nothing, so carry on in the same turn. A handover that resumes at step 6 writes the same TL;DR from its ledger before shipping.
 
 Implement the agreed work without reopening its design. Call the Skill tool with "tdd" where possible. Where the issue or spec already records the seams under test, use those. Otherwise choosing them is your call in this run, not a question for the user. Either way, before the first test, write the seams in the issue's ledger (or the final report for spec work) and carry on. That record is the agreement `tdd` asks for, so do not stop to confirm it. A bug whose ledger records a reproduction starts its fix from that reproduction, with no fresh one first; the failing test the fix begins from is part of the fix. As you go, run the quick checks: typechecking, the formatter and linter where they are fast, and the focused tests around the change.
 
