@@ -2,7 +2,7 @@
 name: bambu-studio
 description: "Prepare a print in Bambu Studio for the user's Bambu Lab X2D. Use when the user has a 3mf or MakerWorld model to print, asks about slicer settings or print quality (layer height, seams, ironing, first layer, colour-change waste), or wants a plate checked before sending it."
 metadata:
-  version: "1.7.0"
+  version: "1.8.0"
 ---
 
 # Bambu Studio: print prep for the X2D
@@ -15,7 +15,7 @@ The printer is a Bambu Lab X2D, driven from Bambu Studio on the Mac, or from Bat
 
 2. **Read the printer state from Bambu Studio.** Screenshot it (see Driving Bambu Studio) and read the printer, the plate type, both nozzles (installed, 0.4 mm), which AMS slot each project filament maps to, and which filament sits on the external spool. Read each slot's exact preset and colour from its tag (see Driving Bambu Studio) before choosing the project's filament presets: "PETG" on the slot can be Basic, HF or Translucent. AMS contents change between prints, so they come from the screen every time. When the filament sync dialog is up, explain the choice before anyone clicks: Mapping pairs each project filament with a loaded one, Direct Override replaces the list with the AMS contents, and either way the original list is gone, so the downloaded file is the only undo.
 
-3. **Choose per plate.** Keep the designer's plate split and part orientation: they encode print order, fit, and which face shows. Walk each part on the plate through Part types below. Done when every proposed change names the part it helps and its cost, read from a slice. Colour-change waste is the Purged plus Tower columns of the slicing result.
+3. **Choose per plate.** Keep the designer's plate split and part orientation: they encode print order, fit, and which face shows. Walk each part on the plate through Part types below. Done when every proposed change names the part it helps and its cost, read from a slice. Colour-change waste is the Purged plus Tower columns of the slicing result. When the flush into the chute passes about 10 g, slice the plate again with catch objects meant to take all of it (Catch objects below), and put both slices to the user.
 
 4. **Apply under Global** (see The X2D in Bambu Studio for why). Before touching a setting, note the designer's value: that list is the revert list. The user often applies the changes themselves; then check each one on screen afterwards, on the M1 speed tab as well.
 
@@ -68,6 +68,16 @@ The printer is a Bambu Lab X2D, driven from Bambu Studio on the Mac, or from Bat
 - With only a few changes, both filaments on M1 from the AMS beat a split across nozzles, since A1 is capped at 200 mm/s and 1000 mm/s²: 1h14 against 1h37 on the same plate. For a test where speed matters, the prime tower can go off (a warning, flaws possible at the changes; the purge stays): 59 min against 1h14.
 
 On straight-walled parts, variable layer height, fuzzy skin and infill changes add nothing that shows.
+
+## Catch objects
+
+A catch object is a spare part on the plate set to "Flush into this object": it prints the flush of each colour change in place of the chute, and comes out marbled. Bambu's wiki ("Reduce Waste during Filament Change") shows a print whose 70 g of flush went into catch objects, under 1 g to the chute.
+
+- **It catches only in the layer of the change, and only as much as it prints in that layer.** The rest goes to the chute. So choose one that prints in every layer where the colours change, is chunky in each of them (one flush of 300 to 600 mm³ in a 0.2 mm layer needs 1,500 to 3,000 mm² of plastic there), and ends near the last change: above it, the object is new plastic. Denser infill adds nothing to a thin object. Measure a candidate's height and cross-section on its mesh, then slice.
+- **The flush into the chute** is the sum of the `L` values on the G-code's `M620.10 A1` lines, in mm of 1.75 mm filament (times 2.405 for mm³). Compare like with like: when the main part has to move to make room, slice it moved and alone as well.
+- **Candidates** come from the user's Thingport library: something useful in any colour, in the flush's material. Flush into objects ignores the material, and PLA does not bond to PETG.
+- **On the X2D the window refuses per-object settings**, so the setting goes into the project file: battercad `downloaded/christmas-tree-family-names/flush-catch.py` adds any STL or Thingport 3MF as catch objects at given spots, and the command line slices it with the prime tower on (it crashed with flush-into and the tower off, November 2026). Whether the window keeps the setting when it opens such a project, and so can send it, is untested: look under Objects before sending.
+- Measured on the Christmas tree (2026-12-11, 63 g into the chute): Corhex's heavy-duty bag clip plate took 34 g for 7.5 g more on the plate, two of TuTu's regular 100 mm bag clips 30 g for 2.8 g more, the large BEVARA clip (thin above 6 mm) 20 g with two and 32 g with eight, for 58 g more. Detail: battercad `downloaded/christmas-tree-family-names/SOURCE.md`, "Bag clips to take the flush".
 
 ## Send dialog
 
