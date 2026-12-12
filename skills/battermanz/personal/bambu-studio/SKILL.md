@@ -2,7 +2,7 @@
 name: bambu-studio
 description: "Prepare a print in Bambu Studio for the user's Bambu Lab X2D. Use when the user has a 3mf or MakerWorld model to print, asks about slicer settings or print quality (layer height, seams, ironing, first layer, colour-change waste), or wants a plate checked before sending it."
 metadata:
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Bambu Studio: print prep for the X2D
@@ -32,6 +32,7 @@ The printer is a Bambu Lab X2D, driven from Bambu Studio on the Mac, or from Bat
 - **Filament-saving picks from an estimate made before slicing.** When the choice matters, slice each Custom grouping worth comparing and read total grams and time. Quality Mode puts every filament on M1, which a plate of more than 4 colours cannot load. On artwork with outlines, put the background colour on A1: the outlines and the pieces they surround then come from one nozzle and line up whatever the nozzle offset. (Cuidarte coaster, 2026-11-27: black on A1 24.95 g and 1h05, blue background on A1 24.61 g and 1h10.)
 - **The camera's colours are off**: Cocoa Brown PLA shows as light beige. Judge a filament's identity by the AMS slot the Device tab shows feeding and the nozzle temperature, and use the camera for shape, adhesion and an empty plate.
 - **A1 reaches less of the plate**: X 235.5 mm and Z 256 mm, against 256 and 260 for M1. Bambu lists PETG and PLA Silk as "print with caution" on A1, so put PETG on M1 and PLA on A1.
+- **The purge table travels with the project.** Bambu Studio recalculates it only when colours change in its own window. A project whose filaments were changed by a script, the command line or a file edit keeps the old table, made for other colours. Before slicing such a project, open Project Filaments, Purging volumes, Re-calculate, OK, and save; then read each change's purge in the window's slice (the `L` of each `M620.10 A1` line in its G-code under `/tmp/bamboo_model/`, times 2.405 for mm³). `tools/slice` gets the purge wrong on card-by-card plates (battercad issue #28). (Filament cards, 2026-12-12: a November table gave Black Walnut to Beige 120 mm³ and the beige came out brown; the recalculated table gave 522.)
 - **Scarf seam lives in the filament profile.** In Quality, Seam, tick "Override filament scarf seam setting"; a "Scarf seam type" row appears; set it to Contour (outer wall).
 
 ## Part types
