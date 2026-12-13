@@ -12,7 +12,7 @@ When given a ticket, fetch it, read it whole, and before anything else open with
 
 **"Stop asking" means carry on to the end.** When the user says to stop asking, or that nothing needs their approval until the end, keep working through step 6 (and step 7 where it applies) with no further questions: take your recommended default on each open point and record it in the issue's ledger, or the final report for spec work. The ticket, its branch and its work are kept until step 6 ships them. Abandoning the ticket, or deleting its branch or work, takes the user's explicit "stop", "abandon" or "drop this ticket".
 
-That instruction answers questions; it grants no gate. A test procedure that touches a real system (unless the brief carries it as approved at triage, step 1), a ticket someone else holds and a production environment still need the user's explicit approval, and a gate that stops (a dirty worktree, failed tracker access, a failed check or live pass, a merge conflict) still stops and reports.
+That instruction answers questions; it grants no gate. A *risky* live test (step 1) that the brief does not carry as approved, a ticket someone else holds and a production environment still need the user's explicit approval, and a gate that stops (a dirty worktree, failed tracker access, a failed check or live pass, a merge conflict) still stops and reports.
 
 **Every step runs now.** When a step looks better run at another time (at night, off-peak, later), say so in one line and run it now. It waits only when the user or the repo's instructions say to wait.
 
@@ -55,11 +55,14 @@ Images pulled or built for it may stay. The engine storing it is not "a write el
 
 **A disposable test needs no approval.** Design it, record it in the issue's ledger (or the final report for spec work), run it at step 5, and carry on without asking.
 
-**A live test approved at triage is the user's approval.** When the issue's agent brief has a section headed `**Live test (approved by the maintainer at triage, <date>):**`, that procedure is approved: record it in the ledger, run it at step 5 and carry on without asking, in an unattended run too. It covers the procedure as written there, and the rule below on a procedure that has to change still holds.
+**A live test is approved unless it is risky.** Design it with the smallest effect on the real system that still proves the change, record it in the ledger (or the final report for spec work), run it at step 5 and carry on without asking, in an unattended run too. A live test is *risky* when it could do either of these:
 
-**Any other test needs the user's approval.** Stop, propose the procedure, and say that the repo documents none. Approving the proposed procedure clears this gate for the whole run: record the approved procedure in the ledger (or the final report for spec work) and continue to the end of the run with no second stop to confirm it.
+- **cut access**: lock the user or the agents out, by touching agent SSH access or its certificates, sign-in (an identity provider, an access proxy), DNS, a VPN or tunnel, a reverse proxy or firewall, or a hypervisor;
+- **lose data for good**: delete or overwrite real data with no verified backup, migrate a database without a copy taken first, or touch the backups themselves.
 
-The approval, or the disposable verdict, covers the procedure as recorded. If the procedure has to change, check the new one against the list above again: still disposable, or within what the user approved, carries on; anything new that touches a real system stops and asks.
+**A risky test needs the user's approval.** The brief may carry it, under a section headed `**Live test (approved by the maintainer at triage, <date>):**`: that procedure is approved as written, unattended runs included. Otherwise stop, propose the procedure, say what makes it risky, and wait. Approving it clears this gate for the whole run: record the approved procedure in the ledger and continue to the end with no second stop to confirm it.
+
+A procedure that has to change is checked again: still disposable, still not risky, or within what the user approved, carries on; a change that makes it risky stops and asks.
 
 Work that looks docs-only, as step 4 defines it, can leave this decision until step 4 picks the path. Docs-only work has no live pass, so it needs no procedure and no approval. If step 4 picks the full-run path instead, settle the procedure by this rule before step 5.
 
@@ -120,7 +123,7 @@ The step ends when one full run has passed on a tree that did not change during 
 
 On the docs-only path, skip this step, apart from its rule below for a criterion only later outside state can prove: record in the ledger that the live pass was skipped because the change is docs-only, and go to step 6.
 
-Once step 4's full run has passed, start or reach the live test environment step 1 settled: the documented one, the disposable one you designed, or the one the user approved. Exercise the changed behaviour through the app's real public interface and verify every applicable acceptance criterion. Record the commands, paths, URLs, or other evidence used. When the pass ends, pass or fail, remove any disposable space this run created for it, stop its fixture processes by their saved PIDs, remove its throwaway containers with the networks and volumes they created, and record that in the ledger.
+Once step 4's full run has passed, start or reach the live test environment step 1 settled: the documented one, the disposable one you designed, or the live test step 1 recorded. Exercise the changed behaviour through the app's real public interface and verify every applicable acceptance criterion. Record the commands, paths, URLs, or other evidence used. When the pass ends, pass or fail, remove any disposable space this run created for it, stop its fixture processes by their saved PIDs, remove its throwaway containers with the networks and volumes they created, and record that in the ledger.
 
 **A criterion only later outside state can prove is not waited for here.** When a criterion depends on outside state this run's own action did not set off, or that is not certain within about 30 minutes (a scheduled job's next run, a timer, a result that may never come), check it once now. If it is not settled, hand it to a `follow-up add --check` card that says what to do for each outcome, record the card's link in the ledger, and carry on with the run. On a Forgejo tracker the card names the issue with `--ticket <owner>/<repo>#<n>` and the box stays unticked, for the card's check to tick before it closes the issue. `--ticket` reaches only Forgejo, so on any other tracker tick the box with a note naming the card, and the card files a new ticket if the outcome is bad. When a card already covers the criterion, start no watch at all. This is the global waiting rule ("Wait in the session for two things only") where that file is loaded. The deploy pipeline that step 6's push sets off stays a post-push check, run after that push as the repo's gates say.
 

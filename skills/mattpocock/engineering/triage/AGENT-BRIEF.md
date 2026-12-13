@@ -38,7 +38,7 @@ State what is out of scope. This prevents the agent from gold-plating or making 
 
 ### Approved live test
 
-When the work needs a live test on a real system and the maintainer approved its procedure during triage, the brief carries it under the exact heading `**Live test (approved by the maintainer at triage, YYYY-MM-DD):**`, followed by the procedure: where it runs, what it does to the live system, what passes, and what makes it stop. `implement` treats that section as the maintainer's approval, also in a run nobody watches, so write the heading only after an explicit approval in this triage, and describe the procedure fully enough that it needs no second question. A procedure proposed but not approved stays out of the brief. A test that is disposable in `implement`'s sense needs no section.
+When the work needs a *risky* live test (one `implement` says could cut access or lose data for good) and the maintainer approved its procedure during triage, the brief carries it under the exact heading `**Live test (approved by the maintainer at triage, YYYY-MM-DD):**`, followed by the procedure: where it runs, what it does to the live system, what passes, and what makes it stop. `implement` treats that section as the maintainer's approval, also in a run nobody watches, so write the heading only after an explicit approval in this triage, and describe the procedure fully enough that it needs no second question. A procedure proposed but not approved stays out of the brief. Any other live test needs no section: `implement` runs it without approval.
 
 ## Template
 
