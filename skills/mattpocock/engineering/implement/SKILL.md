@@ -12,7 +12,7 @@ When given a ticket, fetch it, read it whole, and before anything else open with
 
 **"Stop asking" means carry on to the end.** When the user says to stop asking, or that nothing needs their approval until the end, keep working through step 6 (and step 7 where it applies) with no further questions: take your recommended default on each open point and record it in the issue's ledger, or the final report for spec work. The ticket, its branch and its work are kept until step 6 ships them. Abandoning the ticket, or deleting its branch or work, takes the user's explicit "stop", "abandon" or "drop this ticket".
 
-That instruction answers questions; it grants no gate. A test procedure that touches a real system, a ticket someone else holds and a production environment still need the user's explicit approval, and a gate that stops (a dirty worktree, failed tracker access, a failed check or live pass, a merge conflict) still stops and reports.
+That instruction answers questions; it grants no gate. A test procedure that touches a real system (unless the brief carries it as approved at triage, step 1), a ticket someone else holds and a production environment still need the user's explicit approval, and a gate that stops (a dirty worktree, failed tracker access, a failed check or live pass, a merge conflict) still stops and reports.
 
 **Every step runs now.** When a step looks better run at another time (at night, off-peak, later), say so in one line and run it now. It waits only when the user or the repo's instructions say to wait.
 
@@ -54,6 +54,8 @@ A throwaway container also counts as disposable, on Docker or Podman, although t
 Images pulled or built for it may stay. The engine storing it is not "a write elsewhere on the machine".
 
 **A disposable test needs no approval.** Design it, record it in the issue's ledger (or the final report for spec work), run it at step 5, and carry on without asking.
+
+**A live test approved at triage is the user's approval.** When the issue's agent brief has a section headed `**Live test (approved by the maintainer at triage, <date>):**`, that procedure is approved: record it in the ledger, run it at step 5 and carry on without asking, in an unattended run too. It covers the procedure as written there, and the rule below on a procedure that has to change still holds.
 
 **Any other test needs the user's approval.** Stop, propose the procedure, and say that the repo documents none. Approving the proposed procedure clears this gate for the whole run: record the approved procedure in the ledger (or the final report for spec work) and continue to the end of the run with no second stop to confirm it.
 

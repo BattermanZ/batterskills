@@ -36,6 +36,10 @@ The agent needs to know when it's done. Every agent brief must have concrete, te
 
 State what is out of scope. This prevents the agent from gold-plating or making assumptions about adjacent features.
 
+### Approved live test
+
+When the work needs a live test on a real system and the maintainer approved its procedure during triage, the brief carries it under the exact heading `**Live test (approved by the maintainer at triage, YYYY-MM-DD):**`, followed by the procedure: where it runs, what it does to the live system, what passes, and what makes it stop. `implement` treats that section as the maintainer's approval, also in a run nobody watches, so write the heading only after an explicit approval in this triage, and describe the procedure fully enough that it needs no second question. A procedure proposed but not approved stays out of the brief. A test that is disposable in `implement`'s sense needs no section.
+
 ## Template
 
 ```markdown
@@ -61,6 +65,10 @@ Be specific about edge cases and error conditions.
 - [ ] Specific, testable criterion 1
 - [ ] Specific, testable criterion 2
 - [ ] Specific, testable criterion 3
+
+**Live test (approved by the maintainer at triage, YYYY-MM-DD):**
+Only when the maintainer approved it (see "Approved live test"): where it runs,
+what it does to the live system, what passes, and what makes it stop.
 
 **Out of scope:**
 - Thing that should NOT be changed or addressed in this issue
