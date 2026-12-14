@@ -2,7 +2,7 @@
 name: clip-web-article
 description: Use when asked to save, clip, transcribe, or archive a web article (news story, blog post, etc.) into the vault, especially when the article has images that need to be preserved in place. NOT for general vault note-taking (that's the hatchdoor skill).
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Clipping a Web Article to the Vault
@@ -79,13 +79,11 @@ with a hash to chain.
 5. **Download and upload the images.** `curl` each keeper to a safe ASCII
    kebab-case filename, then:
    - `get_attachment_import_config` for the Vault. It reports the live methods,
-     size limits and allowed extensions, and it is authoritative. **It is not a
-     staging folder**: the sftp staging bridge was decommissioned 2026-08-29.
-   - Upload with the **HTTP multipart endpoint** (the default, ≤10 MB): `POST
-     /api/v1/vaults/<vault_id>/attachments`, multipart fields
-     `target_relative_path` and `file`, `Authorization: Bearer <token>` where the
-     token comes from `claude mcp get hatchdoor`. Fall back to `import_attachment`
-     (base64, ≤5 MB) only where no shell is available.
+     size limits and allowed extensions, and it is authoritative.
+   - Upload each file through `create_upload_link`, as the Attachments section of
+     the [[hatchdoor]] skill describes: mint the link right before the upload,
+     then send the file with `curl`. Fall back to `import_attachment` (base64)
+     only where no HTTP request is possible.
    - Put them in a per-article subfolder beside the note:
      `<note-folder>/<article-slug>/<name>.jpg`.
 6. **Write the note** in a single `create_note`. Transcribe the article: keep the

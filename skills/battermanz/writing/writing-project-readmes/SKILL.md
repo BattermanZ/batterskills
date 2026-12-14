@@ -2,7 +2,7 @@
 name: writing-project-readmes
 description: Use when creating, rewriting, auditing, or improving a README for a self-hosted app, developer tool, CLI, service, or library, or when the user asks whether a README is good or how to make one better.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Writing Project READMEs
@@ -60,7 +60,7 @@ Most README guides stop at structure. These are the moves that make a README tru
 
 Write plainly, for a competent person who has never seen the project. Define terms and acronyms on first use. Every command should be copy-paste ready and match the defaults shown elsewhere in the file.
 
-Do not use em-dashes. Use a comma, a colon, parentheses, or two sentences instead.
+Do not use em-dashes. Use a comma or two sentences instead.
 
 Ban AI-speak and marketing filler. Avoid: "seamless", "effortless", "leverage", "unlock", "delve", "robust", "powerful", "cutting-edge", "game-changer", "elevate", "supercharge", "in today's fast-paced world", and the "X is not just Y, it is Z" construction. If a sentence would survive being said out loud to a colleague, keep it. If it sounds like a landing page, cut it.
 
