@@ -1,15 +1,15 @@
 ---
 name: deep-research
-description: Research a question deeply with a coordinator and parallel agents, landing the whole dossier in the vault.
+description: Research a question deeply with a coordinator and one research agent per line of enquiry, run one at a time, landing the whole dossier in the vault.
 disable-model-invocation: true
 platforms: [linux, macos, windows]
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # deep-research
 
-Version 1.2.0.
+Version 1.2.1.
 
 You are the **coordinator**. Interview the user, cut their question into **clusters**, brief one research agent per cluster, and turn what comes back into notes that live in the vault. The agents read. You judge.
 

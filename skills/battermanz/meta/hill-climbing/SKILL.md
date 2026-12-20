@@ -12,7 +12,7 @@ Version 1.0.0.
 
 A **hill climb** improves one thing in **rounds**. Each round fixes, checks, saves and scores, and the run keeps the **best version** so far. The thing can be anything with a score: a web page, a form, a document, a prompt, a script.
 
-The design comes from a run on 2026-11-08, which spent five rounds on a wedding site with a target of 9.0 in seven categories and one grader per round. It never got there. From round 3 on, two graders scoring the same site disagreed by more than a round of fixes changed. Rules also arrived mid-run, and nothing recorded which version was best. Every step below answers one of those failures.
+Three failures shape the steps below. Two graders scoring the same thing can disagree by more than a round of fixes changes, so the run measures that wobble first. Rules that arrive mid-run change what the score measures, so the brief is frozen. A run that records nothing loses its best version, so every round is saved and scored.
 
 ## Words
 

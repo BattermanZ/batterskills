@@ -42,11 +42,11 @@ These are the same gates `/implement` holds for one ticket, held here for the wh
    - runs the quick checks as it goes, and has them passing before reporting done: typechecking, the formatter and linter where they are fast, and the focused tests around its ticket. It does not run the full suite or any repository-required validation: both wait for step 7;
    - merges the integration branch tip into its own branch before reporting done
 
-5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
+5. Once an **implementer subagent** completes, merge its work to the integration branch. Do a clean merge yourself; hand one with conflicts to a **merger subagent**.
 
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
-7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch, against the recorded starting `HEAD`, supplying the spec and tickets explicitly. Resolve every actionable finding in a single **implementer subagent**: fix it or record why it does not apply, with the quick checks passing on the fixes. No hard Standards finding, Spec finding, or blocker or major Defects finding may remain unresolved.
+7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch, against the recorded starting `HEAD`, supplying the spec and tickets explicitly. Resolve every actionable finding: fix it or record why it does not apply, with the quick checks passing on the fixes. Make small fixes yourself and send a large batch to a single **implementer subagent**. No hard Standards finding, Spec finding, or blocker or major Defects finding may remain unresolved.
 
    Then decide which path the checks take, the **docs-only path** or the **full-run path**, as [`/implement` step 4](../implement/SKILL.md) defines them, judged on the whole change since the starting `HEAD`. Record the path in the final report.
 
@@ -54,13 +54,13 @@ These are the same gates `/implement` holds for one ticket, held here for the wh
 
    **The full-run path** is for every other change. Run the full test suite and every repository-required validation once, on the reviewed and fixed integration branch. This run is the gate for live acceptance:
    - The tree holds still while it runs: no merge or edit lands during it. Record `git status --porcelain` and `git diff HEAD | sha256sum` before it starts and compare them when it ends. A run the tree changed under proves nothing: discard its result and run it again.
-   - A failure gets a fix through an implementer subagent, and the fix decides what reruns. A fix that only changes formatting, answers a lint finding without changing behaviour, or corrects a test's own mistake reruns only what failed: the failing test, the lint or the format step, not the whole suite. A fix that changes behaviour, a lint fix included, goes back through `code-review` first, so nothing reaches live acceptance unreviewed, and that path ends in a new full run.
+   - A failure gets a fix, from you when it is small and from an implementer subagent otherwise, and the fix decides what reruns. A fix that only changes formatting, answers a lint finding without changing behaviour, or corrects a test's own mistake reruns only what failed: the failing test, the lint or the format step, not the whole suite. A fix that changes behaviour, a lint fix included, goes back through `code-review` first, so nothing reaches live acceptance unreviewed, and that path ends in a new full run.
    - A failure that passes on an unchanged rerun is a flaky test. Name the test in the final report and take the passing run.
    - The full run is a command of its own. Never chain it with `git commit`, a merge or a push: that only repeats a run that just passed. The repo's own commit-time checks, such as a pre-commit hook, are not chaining: they run as the repo set them, and this skill never bypasses them.
 
    A repo rule that asks for more wins over both the docs-only path and the rerun of the failed part only: a full suite or a live pass that its `AGENTS.md` requires before every merge still runs.
 
-   The step ends when one full run has passed on a tree that did not change during it, or every failure in it had a fix that changed no behaviour and each failed part has since passed on its rerun. On the docs-only path, it ends when the text checks and those validations pass; a failure there is fixed through an implementer subagent and only the failed check reruns.
+   The step ends when one full run has passed on a tree that did not change during it, or every failure in it had a fix that changed no behaviour and each failed part has since passed on its rerun. On the docs-only path, it ends when the text checks and those validations pass; a failure there is fixed the same way, by you or an implementer subagent, and only the failed check reruns.
 
 8. On the docs-only path, skip this step: record in the final report that the live pass was skipped because the change is docs-only, and go to step 9.
 
