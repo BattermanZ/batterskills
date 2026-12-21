@@ -2,7 +2,7 @@
 name: clip-web-article
 description: Use when asked to save, clip, transcribe, or archive a web article (news story, blog post, etc.) into the vault, especially when the article has images that need to be preserved in place. NOT for general vault note-taking (that's the hatchdoor skill).
 metadata:
-  version: "2.1.1"
+  version: "2.2.0"
 ---
 
 # Clipping a Web Article to the Vault
@@ -97,8 +97,7 @@ with a hash to chain.
    return every image you uploaded. A ref that merely looks right in the source but
    resolves nowhere is absent from that list.
 8. **Sync.** `sync_vault` to request an immediate turn, then `list_vaults` to
-   confirm `git: ready` and `watcher: running`. There is no `get_git_sync_status`
-   tool; it has never existed.
+   confirm `git: ready` and `watcher: running`.
 
 ## Common mistakes
 
