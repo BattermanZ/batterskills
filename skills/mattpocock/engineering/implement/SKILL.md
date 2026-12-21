@@ -26,6 +26,12 @@ Anything the work turns up that needs doing but lies outside the issue or spec i
 2. **File it in the repo's tracker**, following the repo's own rules for tickets an agent writes, a public tracker's included. It carries the reproduction, an agent brief in the form [triage's AGENT-BRIEF.md](../triage/AGENT-BRIEF.md) sets out (naming the cause when you know it), and the repo's label for awaiting the maintainer's approval (`needs-triage` by default). Fetch it back to confirm it exists with that label, and record its number in this issue's ledger, or in the final report for spec work. When the repo names no tracker, list the follow-up in the final report instead.
 3. **Carry on with this ticket without fixing it**, unless the user says to fold it into the same change.
 
+## Work that lands in stages
+
+Some work reaches production one **stage** at a time: in a repo that deploys what is pushed, a later stage can need what an earlier one created (an account's user number, a registered agent) before it can be written. Write the stage plan in the issue's ledger before the first stage ships. Draft every stage before the first push, in the tree or as patch files in the session scratchpad when a stage must stay out of the tree until its turn, with a named placeholder for each value only an earlier stage can produce. Step 4 reviews and runs the whole plan once, every later stage's draft included in the review surface.
+
+The stages then ship in order, each through the repo's commit, push and deployment gates and verified live before the next starts. A stage whose diff matches its reviewed draft, placeholders filled in, ships with no new review. A stage that departs from its draft is a fix after review (step 4). Step 5's live acceptance runs once the last stage is live, and step 6 closes the issue after it.
+
 ## 1. Establish the guardrails
 
 Read every applicable `AGENTS.md`, from the repository root down into the directories the work touches. Re-check for nested instructions as the implementation surface becomes known.
@@ -104,6 +110,8 @@ Call the Skill tool with "code-review" against the complete change since the rec
 
 Resolve every actionable finding: fix it or record why it does not apply, and rerun the quick checks the fixes touch. No hard Standards finding, Spec finding, or blocker or major Defects finding may remain unresolved.
 
+Once every finding is resolved, the tree that review covered is the **last reviewed state**; record its commit, or its diff hash for uncommitted work, in the ledger. **A fix after review is reviewed as a delta**: a behaviour change made after that point, from a failed full run, a stage that departs from its draft or a live pass, calls "code-review" with the last reviewed state as its fixed point and runs its Defects axis alone, adding the Spec axis when the fix changes what an acceptance criterion describes. Gather every fix one failure or live pass calls for into a single delta review. Its resolved findings move the last reviewed state forward.
+
 Then decide which path the checks take, the **docs-only path** or the **full-run path**, and record it in the ledger, or in the final report for spec work.
 
 **The docs-only path** is for a change to documentation and nothing else. The repo decides what counts as documentation: its `AGENTS.md` names it, or its check command detects it. Where the repo has no such rule, a change is docs-only when every changed path is Markdown outside any directory the build reads; under this fallback, Markdown that a tool or an agent loads as instructions, such as a skill or a prompt, is not documentation. Docs-only work runs the repo's fast text checks (a Markdown linter, a link or spelling check, whatever the repo has) and every repository-required validation that is not a build or a test suite. It skips the full suite, the dev server and live acceptance, and goes on to step 5, which records the skip.
@@ -111,7 +119,7 @@ Then decide which path the checks take, the **docs-only path** or the **full-run
 **The full-run path** is for every other change. Run the full test suite and every repository-required validation once, on the reviewed and fixed code. This run is the gate for live acceptance:
 
 - **The tree holds still while it runs.** Land no edit during the run. Record `git status --porcelain` and `git diff HEAD | sha256sum` before it starts and compare them when it ends. A run the tree changed under proves nothing: discard its result and run it again.
-- **A failure gets a fix, and the fix decides what reruns.** A fix that only changes formatting, answers a lint finding without changing behaviour, or corrects a test's own mistake reruns only what failed: the failing test, the lint or the format step, not the whole suite. A fix that changes behaviour, a lint fix included, goes back through "code-review" first, so nothing reaches live acceptance unreviewed, and that path ends in a new full run.
+- **A failure gets a fix, and the fix decides what reruns.** A fix that only changes formatting, answers a lint finding without changing behaviour, or corrects a test's own mistake reruns only what failed: the failing test, the lint or the format step, not the whole suite. A fix that changes behaviour, a lint fix included, gets its delta review first, so nothing reaches live acceptance unreviewed, and that path ends in a new full run.
 - **A failure that passes on an unchanged rerun is a flaky test.** Name the test in the ledger, or in the final report for spec work, and take the passing run.
 - **The full run is a command of its own.** Never chain it with `git commit`, a push or a merge: that only repeats a run that just passed. Step 6's rerun after a merge that was not a fast-forward is not chaining; it runs alone, before the push. Neither are the repo's own commit-time checks, such as a pre-commit hook: they run as the repo set them, and this skill never bypasses them.
 
@@ -127,7 +135,7 @@ Once step 4's full run has passed, start or reach the live test environment step
 
 **A criterion only later outside state can prove is not waited for here.** When a criterion depends on outside state this run's own action did not set off, or that is not certain within about 30 minutes (a scheduled job's next run, a timer, a result that may never come), check it once now. If it is not settled, hand it to a `follow-up add --check` card that says what to do for each outcome, record the card's link in the ledger, and carry on with the run. On a Forgejo tracker the card names the issue with `--ticket <owner>/<repo>#<n>` and the box stays unticked, for the card's check to tick before it closes the issue. `--ticket` reaches only Forgejo, so on any other tracker tick the box with a note naming the card, and the card files a new ticket if the outcome is bad. When a card already covers the criterion, start no watch at all. This is the global waiting rule ("Wait in the session for two things only") where that file is loaded. The deploy pipeline that step 6's push sets off stays a post-push check, run after that push as the repo's gates say.
 
-If live acceptance exposes a defect, fix it with the quick checks and return to step 4 before repeating live acceptance. The final live pass must exercise the reviewed code. On the full-run path, a failed or skipped live pass blocks every remaining step.
+If live acceptance exposes a defect, carry the pass on as far as it can go to find the others, fix them with the quick checks, and return to step 4 for one delta review of those fixes before repeating live acceptance. The final live pass must exercise the reviewed code. On the full-run path, a failed or skipped live pass blocks every remaining step.
 
 ## 6. Complete and ship
 
