@@ -2,7 +2,7 @@
 name: bambu-studio
 description: "Prepare a print in Bambu Studio for the user's Bambu Lab X2D. Use when the user has a 3mf or MakerWorld model to print, asks about slicer settings or print quality (layer height, seams, ironing, first layer, colour-change waste), or wants a plate checked before sending it."
 metadata:
-  version: "1.10.1"
+  version: "1.11.0"
 ---
 
 # Bambu Studio: print prep for the X2D
@@ -48,6 +48,11 @@ The printer is a Bambu Lab X2D, driven from Bambu Studio on the Mac, or from Bat
 - 0.12 mm layers is the largest gain, and rounded edges and curved grooves gain most; 0.16 mm is the compromise. Slice both and give the user the times.
 - Scarf seam on the outer wall, seam position Back.
 - Outer wall about 120 mm/s instead of 200 on the nozzle that prints it, for little extra time.
+- **On trial since 2026-12-21: wall order Inner/Outer/Inner** (Quality, Advanced, "Order of walls"; `wall_sequence = inner-outer-inner wall`), with at least 3 wall loops. It prints the inner walls from the third loop inward, then the outer wall, then the loop beside it, so the outer wall goes down undisturbed and the seam still starts inside.
+  - What the sources say: Bambu's wiki ("Order of walls") says the other walls have cooled before the outer one, so it is not pushed out, and warns that an overhanging outer wall then has nothing beside it to cling to. OrcaSlicer's wiki and a collaborator there (discussion #4697) call it the best outer surface and recommend it over Outer/Inner. A side-by-side test on an A1 mini in gray PLA ([video](https://www.youtube.com/watch?v=BxJdSkawGlQ)) found Inner/Outer slightly rougher, Inner/Outer/Inner's seam as clean as the default, and its steep overhangs looser. With fewer than 3 loops a side prints Outer/Inner. Bambu Studio 1.9 sometimes printed both inner walls first (issue #4139, closed).
+  - Use it only on a part whose walls show and whose overhangs stay under about 45°. Keep the default Inner/Outer for fits and steep overhangs.
+  - It is a trial until the user names it kept or dropped. Every time you use it, tell the user in the message that proposes the settings that this print tries it, and write the same into the print's `SOURCE.md` or `brief.md` ("trial: wall order Inner/Outer/Inner") with what to look at: the outer surface, the seam, any overhang. Ask for his verdict when he has the print, and write it here.
+  - Check in the sliced file that it took: on a few layers, the `; FEATURE: Outer wall` lines come between two inner-wall blocks.
 
 **Flat faces pointing up:**
 - Ironing, set to "Topmost surface", helps only a face that shows once assembled. It slows the plate, and on Matte PLA it leaves a gloss that looks patchy beside unironed areas.
