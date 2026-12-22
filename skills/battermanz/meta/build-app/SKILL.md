@@ -3,7 +3,7 @@ name: build-app
 description: Build or rebuild a whole app hands-off, from first look to live, with the ticket queue doing the work.
 disable-model-invocation: true
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Build app
@@ -105,20 +105,15 @@ Done when every ticket is filed with its edges, and each of the reviewer's findi
 
 ## 7. Start the queue
 
-Load `herdr`, split a new pane in the checkout, and start `ticket-queue --hands-off` there with the model and effort of the opening line, as `implement`'s step "Hand on the follow-ups" starts a queue. Give it the stop time, the ceiling and your own session to keep warm, each through the flag `ticket-queue --help` lists for it. For one it lists no flag for:
-
-- **Stop time.** `systemd-run --user --on-calendar='<stop time>' --working-directory=<checkout> ~/.local/bin/ticket-queue stop`. The folder and the full path are both needed: the command finds its queue from the checkout.
-- **Ceiling.** Tell him plainly that nothing enforces it tonight.
-- **Keeping warm.** Skip it.
+Load `herdr`, split a new pane in the checkout, and start `ticket-queue --hands-off` there with the model and effort of the opening line, as `implement`'s step "Hand on the follow-ups" starts a queue. Give it the stop time (`--stop-at`) and the ceiling (`--ceiling`). The queue checks the ceiling between tickets only, so a run can end one ticket's worth above it. Give it your own session to keep warm too, through the flag `ticket-queue --help` lists for that; when it lists none, skip it.
 
 Then add the **follow-up card**, `follow-up add --check`, due 90 minutes after the stop time: the ticket in progress at the stop time is left to finish, and nine tickets in ten take under 82 minutes (464 tickets in the queue's ledgers, December 2026). Its description holds the checkout, where the run's records are (the README section above names the folder), the numbers of the tickets you filed, and the outcomes: the run is over, close the card; it is still on, tell him which ticket is at work and since when.
 
 Last, run the **bedtime checks** and report each with its evidence:
 
-- the queue is on its first ticket and that session is working,
+- the queue is on its first ticket and that session is working, or the week is above the ceiling and the queue says it waits,
 - the watcher is running,
-- the stop time is set: the queue's own report, or the timer in `systemctl --user list-timers`,
-- the ceiling is enforced, or he has been told it is not,
+- the stop time and the ceiling are set: the queue's own first lines name both,
 - the Claude sign-in outlasts the stop time (`claude-signin status`),
 - every link he was given answered from another host,
 - the follow-up card exists.
