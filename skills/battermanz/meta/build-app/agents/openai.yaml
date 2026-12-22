@@ -1,0 +1,5 @@
+interface:
+  display_name: "Build App"
+  short_description: "Build or rebuild a whole app hands-off, from first look to live"
+policy:
+  allow_implicit_invocation: false
