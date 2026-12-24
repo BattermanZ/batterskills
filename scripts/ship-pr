@@ -1,0 +1,311 @@
+#!/usr/bin/env bash
+# Land one pull request and everything a merge leaves behind, in the checkout
+# it is run from (Kamosu, Hatchdoor, or any repo with a BatterForge mirror):
+#
+#   ship-pr <number> [--allow-unticked]
+#
+# 1. Refuses a pull request into main, any pull request while a release is
+#    open, one that conflicts with its base or is behind it, and one whose
+#    issues still have an unticked box.
+# 2. Merges it on GitHub with a merge commit.
+# 3. Fast-forwards the mirror's copy of the base branch. Production builds
+#    from the mirror, and a merge made on GitHub never reaches it on its own.
+# 4. Deletes the pull request's branch on GitHub, on the mirror and locally,
+#    each only when everything on it is in the merge.
+# 5. Fast-forwards the local base branch.
+# 6. Waits for the close-issues workflow and checks each issue it names closed.
+#
+# A pull request already merged skips 1 and 2, so a run that stopped half way
+# is finished by running it again. --allow-unticked is for when the person
+# said to merge with a box left open; never pass it on your own judgement.
+#
+# Behind its base means the base branch holds commits the pull request's branch
+# lacks: what was checked is then not what would land. Bring the branch up to
+# date, run the checks again, push, and run this again. Two pull requests that
+# touched the same files meet there, one after the other.
+#
+# It talks to GitHub through `gh api` alone, the REST API, because a Claude Code
+# cloud session refuses gh's other commands. In such a session
+# (CLAUDE_CODE_REMOTE=true) the checkout has no mirror remote and GitHub's proxy
+# rejects branch deletions, so steps 3 and 4 leave a note instead: the ticket
+# queue's driver runs this command again on its own machine, which does both.
+# Anywhere else a checkout without the mirror is refused.
+#
+# Exit 0 means every step is done; any "note:" line says what was left alone.
+# Exit 1 means it stopped at the step it names, with nothing after it done.
+# Exit 2 means it was called wrongly.
+#
+#   SHIP_PR_WAIT  seconds to wait for the issues to close (default 180)
+#   SHIP_PR_POLL  seconds between looks (default 5)
+#   SHIP_PR_REPO  owner/name on GitHub, when origin's address does not say
+set -uo pipefail
+
+USAGE="usage: ship-pr <number> [--allow-unticked]"
+WAIT="${SHIP_PR_WAIT:-180}"
+POLL="${SHIP_PR_POLL:-5}"
+# The branches the close-issues workflows act on (Kamosu, Hatchdoor).
+WATCHED='^(dev|development)$'
+NOTES=0
+CLOUD=0; [[ "${CLAUDE_CODE_REMOTE:-}" == true ]] && CLOUD=1
+
+die() { printf 'ship-pr: %b\n' "$*" >&2; exit 1; }
+ok() { printf '  ok    %s\n' "$*"; }
+note() { printf '  note: %s\n' "$*"; NOTES=$((NOTES + 1)); }
+clean() { [[ -z "$(git status --porcelain=v1 --untracked-files=no)" ]]; }
+
+# gh_read <jq> <gh api arguments…>: the answer in REPLY. Returns 3 on a 404,
+# and stops on any other failure, so a GitHub that cannot be read never passes
+# for an issue or a branch that is not there.
+gh_read() {
+  local jq="$1" errfile err rc; shift
+  errfile="$(mktemp)"
+  REPLY="$(gh api "$@" --jq "$jq" 2>"$errfile")"; rc=$?
+  err="$(<"$errfile")"; rm -f "$errfile"
+  ((rc == 0)) && return 0
+  [[ "$err" == *"HTTP 404"* ]] && { REPLY=""; return 3; }
+  die "GitHub could not be read (gh api $*): $err"
+}
+
+# mirror_at <branch>: the mirror's tip of it in REPLY, empty when it has none.
+mirror_at() {
+  REPLY="$(git ls-remote BatterForge "refs/heads/$1")" || die "the mirror cannot be reached"
+  REPLY="${REPLY%%$'\t'*}"
+}
+
+# fetch_base: origin's base branch into origin/<base>, also in a clone that
+# tracks one branch only.
+fetch_base() { git fetch -q origin "+refs/heads/$base:refs/remotes/origin/$base"; }
+
+# read_pr: the pull request as GitHub has it now, in `view`, with its state as
+# OPEN, MERGED or CLOSED in `state`.
+read_pr() {
+  gh_read . "repos/$repo/pulls/$pr" || die "GitHub has no pull request #$pr in $repo"
+  view="$REPLY"
+  state="$(field 'if .merged then "MERGED" elif .state == "open" then "OPEN" else "CLOSED" end')"
+}
+field() { jq -r "$1" <<<"$view"; }
+
+pr="" allow_unticked=0
+for arg in "$@"; do
+  case "$arg" in
+    --allow-unticked) allow_unticked=1 ;;
+    -h|--help) echo "$USAGE"; exit 0 ;;
+    ''|*[!0-9]*) echo "$USAGE" >&2; echo "ship-pr: unknown argument: $arg" >&2; exit 2 ;;
+    *) pr="$arg" ;;
+  esac
+done
+[[ -n "$pr" ]] || { echo "$USAGE" >&2; exit 2; }
+
+top="$(git rev-parse --show-toplevel 2>/dev/null)" || die "not inside a git checkout"
+cd "$top" || exit 1
+mirror=1
+if ! git remote get-url BatterForge >/dev/null 2>&1; then
+  ((CLOUD)) || die "this checkout has no BatterForge remote"
+  mirror=0
+fi
+# The repository, from origin's address as configured: git@github.com:owner/name,
+# https://github.com/owner/name, or a cloud session's proxy, …/git/owner/name.
+repo="${SHIP_PR_REPO:-}"
+if [[ -z "$repo" ]]; then
+  url="$(git config --get remote.origin.url)"; url="${url%.git}"
+  if [[ "$url" =~ github\.com[:/]([^/]+/[^/]+)$ || "$url" =~ /git/([^/]+/[^/]+)$ ]]; then
+    repo="${BASH_REMATCH[1]}"
+  else
+    die "origin's address ($url) does not name a GitHub repository. Set SHIP_PR_REPO=<owner>/<name>."
+  fi
+fi
+
+view="" state=""
+read_pr
+base="$(field .base.ref)" head="$(field .head.ref)" head_sha="$(field .head.sha)"
+echo "#$pr $(field .title)"
+echo "  $head → $base, $state"
+
+# --- 1. Refusals --------------------------------------------------------------
+# The issues come from the same text and the same keywords the close-issues
+# workflow reads, so this names exactly the issues the merge will close.
+gh_read '.[].commit.message' --paginate "repos/$repo/pulls/$pr/commits" || REPLY=""
+text="$(field '[.title, .body // ""] | join("\n")')"$'\n'"$REPLY"
+numbers="$(printf '%s\n' "$text" \
+  | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+#[0-9]+' \
+  | grep -oE '[0-9]+$' | sort -un || true)"
+issues=() open_issues=()
+if [[ "$base" =~ $WATCHED ]]; then
+  for n in $numbers; do
+    gh_read 'if .pull_request then "pull-request" else .state end' "repos/$repo/issues/$n" || continue
+    case "$REPLY" in
+      open) issues+=("$n"); open_issues+=("$n") ;;
+      closed) issues+=("$n") ;;
+    esac
+  done
+elif [[ -n "$numbers" ]]; then
+  note "the close-issues workflow acts on dev and development only, so the issues named stay open"
+fi
+
+if [[ "$state" == OPEN ]]; then
+  [[ "$base" != main ]] \
+    || die "#$pr goes into main. A release reaches main through release-publish, never through this."
+
+  # A release is open from the bump branch's cut until release-publish has
+  # tagged it: release branches are kept, and a finished one has its v-tag.
+  # The pull request into main covers the stretch before the tag.
+  gh_read '.[] | select(.base.ref == "main") | "\(.number)\t\(.head.ref)"' --paginate \
+    "repos/$repo/pulls?state=open&per_page=100" || die "GitHub cannot list the open pull requests"
+  refs="$(git ls-remote origin 'refs/heads/docs/release-v*' 'refs/tags/v*')" \
+    || die "cannot list origin's release branches and tags"
+  release="$(awk -F'\t' -v pr="$pr" '$1 != "" && $1 != pr { printf "\n  #%s %s → main", $1, $2 }' <<<"$REPLY")"
+  release+="$(awk -F'\t' -v self="$head" '
+      $2 ~ /^refs\/tags\/v/ { sub(/^refs\/tags\//, "", $2); sub(/\^\{\}$/, "", $2); tag[$2] = 1 }
+      $2 ~ /^refs\/heads\/docs\/release-v/ { sub(/^refs\/heads\//, "", $2); b[$2] = 1 }
+      END { for (x in b) { v = x; sub(/^docs\/release-/, "", v)
+            if (!(v in tag) && x != self) printf "\n  %s, not yet tagged %s", x, v } }' <<<"$refs")"
+  [[ -z "${release//$'\n'/}" ]] \
+    || die "a release is open, so nothing else merges into $base until it is published:$release"
+  [[ "$(field .mergeable)" != false ]] || die "#$pr conflicts with $base"
+
+  unticked=""
+  for n in "${open_issues[@]}"; do
+    gh_read .body "repos/$repo/issues/$n"; texts="$REPLY"
+    gh_read '.[].body' --paginate "repos/$repo/issues/$n/comments"; texts+=$'\n'"$REPLY"
+    boxes="$(grep -E '^[[:space:]]*[-*+] \[ \]' <<<"$texts" | sed -E 's/^[[:space:]]*/    /' | cut -c1-100)"
+    [[ -n "$boxes" ]] && unticked+="  #$n\n$boxes\n"
+  done
+  if [[ -n "$unticked" ]]; then
+    ((allow_unticked)) || die "these boxes are unticked. Tick what the work proved, or ask the person:\n$unticked"
+    note "merging with unticked boxes, as allowed"
+  fi
+
+  # GitHub counts the base branch's commits the pull request's head lacks. It works
+  # out the answer when asked, which the pull request's own `mergeable` does not.
+  # This is the last check before the merge, so that as little time as possible
+  # lies between the two: GitHub's merge takes no condition on the base, and a pull
+  # request that merges into it in that moment is not seen.
+  gh_read .behind_by "repos/$repo/compare/$base...$head_sha"
+  [[ "$REPLY" =~ ^[0-9]+$ ]] || die "GitHub did not say whether #$pr is behind $base (it answered '$REPLY')"
+  ((REPLY == 0)) || die "#$pr is behind $base by $REPLY commit(s), so what was checked is not what would land." \
+    "Bring the branch up to date, check it again, then run this again:\n" \
+    " git fetch origin $base && git merge origin/$base\n" \
+    " (settle any conflict, run the repo's checks on the result, push)\n" \
+    " ship-pr $pr"
+
+# --- 2. Merge -----------------------------------------------------------------
+  # The head it merges is the head that was just compared: GitHub refuses when the
+  # branch moved in between.
+  refusal="$(gh api -X PUT "repos/$repo/pulls/$pr/merge" -f merge_method=merge -f "sha=$head_sha" 2>&1 >/dev/null)" \
+    || die "GitHub refused the merge: ${refusal:-no reason given}. Nothing was done."
+  for _ in 1 2 3 4 5; do  # the merge commit can lag the merge by a moment
+    read_pr
+    [[ "$state" == MERGED && "$(field '.merge_commit_sha // ""')" != "" ]] && break
+    sleep 2
+  done
+fi
+[[ "$state" == MERGED ]] || die "#$pr is $state, not merged"
+sha="$(field '.merge_commit_sha // ""')"
+[[ -n "$sha" ]] || die "GitHub names no merge commit for #$pr yet. Run this again."
+fetch_base || die "cannot fetch $base from origin"
+git merge-base --is-ancestor "$sha" "origin/$base" 2>/dev/null \
+  || die "the merge commit ${sha:0:7} is not on origin/$base"
+ok "merged as ${sha:0:7} on $base"
+
+# --- 3. Mirror ----------------------------------------------------------------
+tip="$(git rev-parse "origin/$base")"
+if ((mirror)); then
+  mirror_at "$base"
+  if [[ "$REPLY" != "$tip" ]]; then
+    git push -q BatterForge "refs/remotes/origin/$base:refs/heads/$base" 2>&1 \
+      || die "the mirror did not take $base (git's reason above). A rejection means it holds commits GitHub lacks, which needs a person."
+    mirror_at "$base"
+    [[ "$REPLY" == "$tip" ]] || die "the mirror's $base is not at ${tip:0:7} after pushing"
+  fi
+  ok "mirror $base at ${tip:0:7}"
+else
+  note "no mirror remote here: the ticket queue's driver passes the merge on to it"
+fi
+
+# --- 4. The branch ------------------------------------------------------------
+# A branch is deleted only when its tip is in the merge, so a commit pushed
+# after the merge is never lost.
+merged() { git cat-file -e "$1^{commit}" 2>/dev/null && git merge-base --is-ancestor "$1" "origin/$base"; }
+
+# drop_remote_branch <where> <tip> <the command that deletes it…>
+drop_remote_branch() {
+  local where="$1" branch_tip="$2"; shift 2
+  if [[ -z "$branch_tip" ]]; then
+    ok "$head already gone from $where"
+  elif ! merged "$branch_tip"; then
+    note "$head on $where has commits that are not in the merge, kept"
+  elif "$@" >/dev/null 2>&1; then
+    ok "$head deleted on $where"
+  elif ((CLOUD)); then
+    note "$where refused to delete $head, as it does from a cloud session: the ticket queue's driver deletes it"
+  else
+    die "$where refused to delete $head"
+  fi
+}
+
+if [[ "$(field '.head.repo.full_name // ""')" != "$(field .base.repo.full_name)" ]]; then
+  note "$head is on a fork, left alone"
+elif [[ "$head" =~ ^(main|dev|development)$ ]]; then
+  note "$head is a long-lived branch, left alone"
+elif [[ "$head" == docs/release-v* ]]; then
+  ok "$head kept: release branches stay, and their tag marks the release done"
+else
+  gh_read .object.sha "repos/$repo/git/ref/heads/$head"
+  drop_remote_branch GitHub "$REPLY" gh api -X DELETE "repos/$repo/git/refs/heads/$head"
+  if ((mirror)); then
+    mirror_at "$head"
+    drop_remote_branch "the mirror" "$REPLY" git push -q BatterForge --delete "$head"
+  fi
+
+  if git show-ref --verify -q "refs/heads/$head"; then
+    held="$(git worktree list --porcelain | awk -v b="branch refs/heads/$head" '
+      /^worktree / { w = substr($0, 10) } $0 == b { print w }')"
+    if ! merged "$(git rev-parse "refs/heads/$head")"; then
+      note "local $head has commits that are not in the merge, kept"
+    elif [[ -n "$held" && "$held" != "$top" ]]; then
+      note "local $head is checked out in $held, kept: remove that worktree, then git branch -D $head"
+    elif [[ -n "$held" ]] && ! clean; then
+      note "local $head is checked out here with uncommitted changes, kept"
+    elif [[ -n "$held" ]] && ! { git switch -q "$base" 2>/dev/null \
+        || git switch -q -c "$base" --track "origin/$base" 2>/dev/null; }; then
+      note "local $head is checked out here and $base cannot be (is it checked out elsewhere?), kept"
+    else
+      [[ -n "$held" ]] && ok "switched to $base"
+      if git branch -q -D "$head"; then ok "$head deleted locally"; else note "local $head could not be deleted"; fi
+    fi
+  else
+    ok "$head already gone locally"
+  fi
+fi
+
+# --- 5. Local base ------------------------------------------------------------
+if git show-ref --verify -q "refs/heads/$base"; then
+  if [[ "$(git branch --show-current)" == "$base" ]]; then
+    if ! clean; then
+      note "local $base has uncommitted changes, not fast-forwarded"
+    elif git merge -q --ff-only "origin/$base" 2>/dev/null; then
+      ok "local $base at ${tip:0:7}"
+    else
+      note "local $base cannot fast-forward to origin/$base, left alone"
+    fi
+  elif git fetch -q . "refs/remotes/origin/$base:refs/heads/$base" 2>/dev/null; then
+    ok "local $base at ${tip:0:7}"
+  else
+    note "local $base cannot fast-forward to origin/$base, left alone"
+  fi
+fi
+
+# --- 6. Issues ----------------------------------------------------------------
+deadline=$((SECONDS + WAIT))
+for n in "${issues[@]}"; do
+  while :; do
+    gh_read .state "repos/$repo/issues/$n"
+    [[ "$REPLY" == closed ]] && { ok "#$n closed"; break; }
+    ((SECONDS < deadline)) \
+      || die "#$n is still $REPLY after ${WAIT}s. Look at its close-issues workflow run: gh api repos/$repo/actions/runs?event=pull_request"
+    sleep "$POLL"
+  done
+done
+((${#issues[@]})) || [[ -n "$numbers" && ! "$base" =~ $WATCHED ]] || ok "no issue named"
+
+if ((NOTES)); then echo "done, with $NOTES note(s) above"; else echo "done"; fi

@@ -1,4 +1,4 @@
-This is batterskills, a personal agent-skills collection consumed by symlink and by checkout on other hosts. A push to `main` is what propagates a change beyond this machine.
+This is batterskills, a personal agent-skills collection consumed by symlink and by checkout on other hosts, plus three scripts a Claude Code cloud machine runs from it ("Scripts that are not about skills"). A push to `main` is what propagates a change beyond this machine.
 
 ## Layout rules
 
@@ -25,6 +25,16 @@ Every `SKILL.md` is either user-invoked (`disable-model-invocation: true` plus `
 Every skill under `battermanz/` carries a version, starting at `"1.0.0"` in the commit that adds it; third-party skills carry none, since their author's repo is their history. The version lives in frontmatter as `metadata.version`, a quoted string (`"1.2.0"`), per the Agent Skills spec. Frontmatter never reaches the model when a skill runs, so a skill that stamps its version into what it writes also carries `Version 1.2.0.` under its H1; bump both together. Bump the patch for a correction that changes what a skill does without adding a rule (a stale name, a wrong path), the minor for a new or dropped rule or a new required output, and the major when the flow itself is reshaped. A change to punctuation or wording alone bumps nothing. Git log carries what changed and why, so no skill holds a changelog.
 
 There is no plugin, marketplace, changesets, or release machinery here, deliberately; do not reintroduce any of it.
+
+## Scripts that are not about skills
+
+Three scripts live here because a Claude Code cloud machine reads this repository and nothing else of BatterCode's. This repository is public, so they hold no secret and nothing private.
+
+- `scripts/ship-pr` merges a pull request on GitHub and does what the merge leaves: the Forgejo mirror, the branch, the issues. It talks to GitHub through `gh api` alone, because a cloud session is refused `gh pr` and `gh issue`. BatterCode links it into `~/.local/bin` (batterlab `ops/agent-tooling/deploy.sh`); a cloud machine gets it on its PATH from `cloud-setup.sh`. After changing it, run `scripts/test-ship-pr.sh`, which plays GitHub and Forgejo with bare repos and a stand-in `gh`.
+- `scripts/cloud-setup.sh` prepares a cloud machine for a `ticket-queue --cloud` session: the skills, `ship-pr`, `just`, `shellcheck`, then the repository's own `.claude/cloud-prepare.sh` when it has one. The shared cloud environment's setup script is one fixed line that runs it, so a commit here is how that preparation changes. The service kept a prepared disk for about two days in trial sessions (December 2026), so a change reaches new sessions within that time.
+- `scripts/cloud-session-start.sh` pulls this repository on such a machine. A session runs it first, since the disk it starts from can be about two days old.
+
+The driver that starts those sessions is batterlab's `ops/agent-tooling/ticket-queue`, whose README section "The ticket queue" describes a cloud run.
 
 No em-dashes anywhere in this repo's prose. Where a sentence reaches for one, rewrite it with a comma, colon, period, parentheses, or a conjunction, whichever the sentence actually wants. A colon that lands in an unquoted `description:` breaks strict YAML, so quote that description.
 
