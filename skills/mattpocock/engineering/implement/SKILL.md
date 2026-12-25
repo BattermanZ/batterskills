@@ -16,15 +16,36 @@ That instruction answers questions; it grants no gate. A *risky* live test (step
 
 **Every step runs now.** When a step looks better run at another time (at night, off-peak, later), say so in one line and run it now. It waits only when the user or the repo's instructions say to wait.
 
-## Work found outside the ticket
+## Related faults, and work outside the ticket
 
-Anything the work turns up that needs doing but lies outside the issue or spec is a follow-up: a defect, or work the change made due, such as a release step or a caller that depends on what changed. File each follow-up yourself as soon as it is clear, at any step; the final report names what you filed.
+A fault is **related** when it sits in this ticket's area: it breaks the same rule, or it lives in the part of the app this ticket changes. "Every way a note can name a picture" is one area; so is "what a Git commit takes in".
+
+**List the family before the fix.** Before fixing a bug, name the rule it breaks and list the other ways that rule can fail: each form of input, each place in the code that applies the rule, each state it can meet. Test each one and write the list in the ledger, one line each, `fails` or `holds`. The list is complete when every place that applies the rule is on it.
+
+**A related fault is fixed in this ticket**, whether the family list, the work or the review turned it up. The user has approved this for every repo, so a related fault is part of the requested outcome, and a repo's scope or work-packet rule is met by writing it down first: add it to the issue body as an unticked box with its reproduction, then fix it (spec work lists it in the final report). It becomes a follow-up instead when one of these holds:
+
+- this ticket already holds 5 faults, its own included;
+- step 4's full run has passed, and this change did not cause the fault;
+- the issue names it as out of scope;
+- it needs a choice only the user can make, or a *risky* live test (step 1).
+
+**A follow-up** is everything else the work turns up that needs doing: a fault outside this ticket's area, or work the change made due, such as a release step or a caller that depends on what changed. File each one yourself as soon as it is clear, at any step; the final report names what you filed.
 
 **Stale documentation is not a follow-up.** A doc, runbook, README, instruction or memory file that is wrong, whether this change made it so or it already was, is fixed in this session, and the final report names what you fixed. A ticket costs a whole fresh session; a stale paragraph costs a few lines here.
 
-1. **Reproduce a defect once and keep the reproduction**: the command or steps, what they showed, the files whose code they exercise, and the commit they ran at, noting any uncommitted change the worktree held then. A follow-up with nothing to reproduce skips this.
-2. **File it in the repo's tracker**, following the repo's own rules for tickets an agent writes, a public tracker's included. It carries the reproduction, an agent brief in the form [triage's AGENT-BRIEF.md](../triage/AGENT-BRIEF.md) sets out (naming the cause when you know it), and the repo's label for awaiting the maintainer's approval (`needs-triage` by default). Fetch it back to confirm it exists with that label, and record its number in this issue's ledger, or in the final report for spec work. When the repo names no tracker, list the follow-up in the final report instead.
-3. **Carry on with this ticket without fixing it**, unless the user says to fold it into the same change.
+### Filing a follow-up
+
+Faults collect in one open **area ticket** per area, titled `<Area>: faults to fix together`, with the area in the repo's own words (its module map or glossary, where it has one). Unreliable tests and developer tools are areas too. Work the change made due is no fault: it gets a ticket of its own, with the same reproduction, brief and label rules.
+
+1. **Reproduce a fault once and keep the reproduction**: the command or steps, what they showed, the files whose code they exercise, and the commit they ran at, noting any uncommitted change the worktree held then. A follow-up with nothing to reproduce skips this.
+2. **Find its area ticket.** List the tracker's open issues whose title ends in `faults to fix together` and take the one for the part of the app the fix lands in. It can take the fault when it is `ready-for-agent` or created by this run, it is unassigned, its body opens with no `Do not start yet` line, and it holds fewer than 5 faults. When none can, create one, with the repo's label for awaiting the maintainer's approval (`needs-triage` by default).
+3. **Write the fault into its body**, following the repo's own rules for tickets an agent writes, a public tracker's included. Under `## Faults`, near the top, goes one unticked box per fault. Below, each fault has a section of its own: the ticket it was found under, the reproduction, and an agent brief in the form [triage's AGENT-BRIEF.md](../triage/AGENT-BRIEF.md) sets out (naming the cause when you know it), its acceptance criteria as plain bullets, so that the unticked boxes count the faults left.
+4. **Fetch it back** and confirm the box, the section and the label are there and the ticket is still unassigned. If a session took it meanwhile, take the fault out again and create a new area ticket for it. Record the number in this issue's ledger, or in the final report for spec work. When the repo names no tracker, list the follow-up in the final report instead.
+5. **Carry on with this ticket without fixing it**, unless the user says to fold it into the same change.
+
+### Working an area ticket
+
+One session fixes all its faults in one change. Tick a fault's box when the evidence proves every one of its criteria. A fault that turns out to need a choice, a risky live test or a session of its own leaves the ticket, so that the others still ship: move its box and section to a new ticket and note the move in the ledger.
 
 ## Work that lands in stages
 
@@ -100,7 +121,7 @@ Issue work requires a tracker the repo's instructions name and working access to
 
 ## 3. Implement and check
 
-Implement the agreed work without reopening its design. Call the Skill tool with "tdd" where possible. Where the issue or spec already records the seams under test, use those. Otherwise choosing them is your call in this run, not a question for the user. Either way, before the first test, write the seams in the issue's ledger (or the final report for spec work) and carry on. That record is the agreement `tdd` asks for, so do not stop to confirm it. A bug whose ledger records a reproduction starts its fix from that reproduction, with no fresh one first; the failing test the fix begins from is part of the fix. As you go, run the quick checks: typechecking, the formatter and linter where they are fast, and the focused tests around the change.
+Implement the agreed work without reopening its design. A bug starts with its family list ("Related faults, and work outside the ticket"). Call the Skill tool with "tdd" where possible. Where the issue or spec already records the seams under test, use those. Otherwise choosing them is your call in this run, not a question for the user. Either way, before the first test, write the seams in the issue's ledger (or the final report for spec work) and carry on. That record is the agreement `tdd` asks for, so do not stop to confirm it. A bug whose ledger records a reproduction starts its fix from that reproduction, with no fresh one first; the failing test the fix begins from is part of the fix. As you go, run the quick checks: typechecking, the formatter and linter where they are fast, and the focused tests around the change.
 
 This step ends when the quick checks pass. The full test suite does not run in this step, and neither does any repository-required validation: both wait for step 4, after the review fixes.
 
@@ -174,10 +195,10 @@ Otherwise close the issue, the way the tracker closes work, only after validatio
 
 Once the work has shipped (pushed, a ticket a card holds included), hand every follow-up filed during this run to an agent, without asking. The user has approved this once for all follow-ups, so a question about one is never asked.
 
-For each one, replace its awaiting-approval label with the repo's `ready-for-agent` label and fetch it back to confirm the label. Then:
+For each ticket you created, replace its awaiting-approval label with the repo's `ready-for-agent` label and fetch it back to confirm the label. An area ticket that was already `ready-for-agent` when you added a fault keeps its label. Then:
 
 - **Inside a ticket-queue run** (its prompt names a status file), relabel before writing the `shipped`, `carded` or `closed` line, because the queue closes the pane once it reads that line. The label is the hand-off: a queue choosing its own tickets takes each one in its turn. Start no second queue on the same checkout. A queue given named issues never chooses, so the report also gives `ticket-queue <count> <N…>` for after it ends.
-- **Otherwise, from a Herdr pane** (`HERDR_ENV=1`) in a repo ticket-queue serves (origin on GitHub or on `forgejo.batterlan.cc`, as Kamosu, Hatchdoor and batterlab are): call the Skill tool with "herdr", split a new pane in the checkout, and once the checkout is back on its integration branch with a clean tree, run `ticket-queue <count> <N…>` there, naming every follow-up. The step ends when that pane shows the queue's line for the first one, `[queue <time>] #<N> (pile named): <title>`.
+- **Otherwise, from a Herdr pane** (`HERDR_ENV=1`) in a repo ticket-queue serves (origin on GitHub or on `forgejo.batterlan.cc`, as Kamosu, Hatchdoor and batterlab are): call the Skill tool with "herdr", split a new pane in the checkout, and once the checkout is back on its integration branch with a clean tree, run `ticket-queue <count> <N…>` there, naming every ticket that holds a follow-up. The step ends when that pane shows the queue's line for the first one, `[queue <time>] #<N> (pile named): <title>`.
 - **Otherwise**, the report gives `ticket-queue <count> <N…>` to run from a Herdr pane in the checkout, or `/implement <N>` for each in a fresh session where ticket-queue does not serve the repo.
 
-The final report lists each follow-up and where it went.
+The final report lists the related faults fixed here, and each follow-up with the ticket it went to.
