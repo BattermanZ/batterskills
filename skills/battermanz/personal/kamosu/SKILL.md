@@ -2,7 +2,7 @@
 name: kamosu
 description: "Work on the household recipe library in Kamosu through its MCP tools. Use for any recipe to save or add (a link, a video, a photo, pasted text), and to fix, rebuild, translate, retitle or tag a recipe, merge Foods, record an Attempt, or file a Kamosu bug found along the way."
 metadata:
-  version: "1.10.1"
+  version: "1.11.0"
 ---
 
 # Kamosu: the recipe library
@@ -70,7 +70,7 @@ Merging Foods is the only thing that shrinks the list, and it cannot be undone. 
 
 ## A fault in Kamosu itself
 
-File it on `BatterWorks/Kamosu` with `gh issue create --repo BatterWorks/Kamosu` and the label `needs-triage` alone. Use the house shape: a `## Agent Brief` with **Summary**, **Seen** (live evidence with branch ids and a does/should table), **Why** ("Not investigated" unless you read the code), **Desired state**, and a "Keep existing behaviour" line. Search the issues first; a duplicate costs more than a comment.
+Faults collect in one open ticket per area on `BatterWorks/Kamosu`. Search the open issues first; a duplicate costs more than a comment. Add the fault to its area's ticket, titled `<Area>: faults to fix together`, when that ticket carries `needs-triage`, is unassigned and holds fewer than 5 faults. Otherwise create it with `gh issue create --repo BatterWorks/Kamosu` and the label `needs-triage` alone. Each fault gets one unticked box under `## Faults` and a section of its own in the house shape: a `## Agent Brief` with **Summary**, **Seen** (live evidence with branch ids and a does/should table), **Why** ("Not investigated" unless you read the code), **Desired state**, and a "Keep existing behaviour" line. Read the body again right before you write it and change only your part, because GitHub keeps the last write.
 
 ## Finishing
 

@@ -3,7 +3,7 @@ name: build-app
 description: Build or rebuild a whole app hands-off, from first look to live, with the ticket queue doing the work.
 disable-model-invocation: true
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Build app
