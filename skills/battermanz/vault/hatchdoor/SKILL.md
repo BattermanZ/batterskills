@@ -3,7 +3,7 @@ name: hatchdoor
 description: "Manage the user's vault through the Hatchdoor MCP tools: discover Vaults, search, read, create, edit, organise, sync and manage attachments. Use for ANY vault/notes request."
 platforms: [linux, macos, windows]
 metadata:
-  version: "1.9.0"
+  version: "1.10.0"
 ---
 
 # Hatchdoor: the vault via MCP
@@ -16,6 +16,8 @@ On this host the vault is **remote** and reached **only** through the Hatchdoor 
 2. Select the enabled Vault that has the required capability. Do not infer a Vault ID from its name or source path. A Vault reporting `search: "stale"` is reindexing and still answers searches; only `search: "indexing"` (a first index) has nothing to search.
 3. For managed-Git Vaults, use `sync_vault` only when an immediate sync is needed and the Vault advertises it as eligible; use `retry_vault` only when the Vault advertises retry eligibility. `existing_git` and local Vaults have different sync semantics.
 4. Vault-registry changes (`create_vault`, `edit_vault`, enable/disable/disconnect) require a fresh `registry_revision` from `list_vaults`. Treat a revision conflict as a concurrent change: reread, reassess, and retry only if still appropriate.
+
+5. Where `list_vaults` shows both **BatterNotes** and **BatterMemory**, "the vault" is BatterNotes, and every write goes there. BatterMemory holds what earlier conversations said, one page per subject. A nightly job keeps it, so read it and never write to it, whatever the task. Where the two disagree, BatterNotes is right, unless a page there gives something a person said later. A line marked `Agent` there is an earlier agent's conclusion, not a fact from the user.
 
 ## Before any note change
 
