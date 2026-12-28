@@ -6,7 +6,9 @@
 #
 # 1. Refuses a pull request into main, any pull request while a release is
 #    open, one that conflicts with its base or is behind it, and one whose
-#    issues still have an unticked box.
+#    issues still have an unticked box. A pull request into main counts as a
+#    release only when it comes from this repository's own dev or development;
+#    any other, a fork's included, gets a note and holds nothing back.
 # 2. Merges it on GitHub with a merge commit.
 # 3. Fast-forwards the mirror's copy of the base branch. Production builds
 #    from the mirror, and a merge made on GitHub never reaches it on its own.
@@ -43,8 +45,9 @@ set -uo pipefail
 USAGE="usage: ship-pr <number> [--allow-unticked]"
 WAIT="${SHIP_PR_WAIT:-180}"
 POLL="${SHIP_PR_POLL:-5}"
-# The branches the close-issues workflows act on (Kamosu, Hatchdoor).
-WATCHED='^(dev|development)$'
+# The integration branches (Kamosu, Hatchdoor): the close-issues workflows act on
+# them, and a release goes into main from one.
+INTEGRATION='^(dev|development)$'
 NOTES=0
 CLOUD=0; [[ "${CLAUDE_CODE_REMOTE:-}" == true ]] && CLOUD=1
 
@@ -118,6 +121,9 @@ fi
 view="" state=""
 read_pr
 base="$(field .base.ref)" head="$(field .head.ref)" head_sha="$(field .head.sha)"
+# The repository itself, in GitHub's own spelling, and the one the branch is in: a fork's branch can have any
+# name, dev and docs/release-v… included. A deleted fork has no name left.
+base_repo="$(field .base.repo.full_name)" head_repo="$(field '.head.repo.full_name // ""')"
 echo "#$pr $(field .title)"
 echo "  $head → $base, $state"
 
@@ -130,7 +136,7 @@ numbers="$(printf '%s\n' "$text" \
   | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+#[0-9]+' \
   | grep -oE '[0-9]+$' | sort -un || true)"
 issues=() open_issues=()
-if [[ "$base" =~ $WATCHED ]]; then
+if [[ "$base" =~ $INTEGRATION ]]; then
   for n in $numbers; do
     gh_read 'if .pull_request then "pull-request" else .state end' "repos/$repo/issues/$n" || continue
     case "$REPLY" in
@@ -148,13 +154,25 @@ if [[ "$state" == OPEN ]]; then
 
   # A release is open from the bump branch's cut until release-publish has
   # tagged it: release branches are kept, and a finished one has its v-tag.
-  # The pull request into main covers the stretch before the tag.
-  gh_read '.[] | select(.base.ref == "main") | "\(.number)\t\(.head.ref)"' --paginate \
+  # The pull request into main covers the stretch before the tag. Only the
+  # repository's own integration branch makes one: anybody can open another.
+  gh_read '.[] | select(.base.ref == "main")
+      | [.number, .head.ref, .head.repo.full_name // "a deleted fork"] | @tsv' --paginate \
     "repos/$repo/pulls?state=open&per_page=100" || die "GitHub cannot list the open pull requests"
   refs="$(git ls-remote origin 'refs/heads/docs/release-v*' 'refs/tags/v*')" \
     || die "cannot list origin's release branches and tags"
-  release="$(awk -F'\t' -v pr="$pr" '$1 != "" && $1 != pr { printf "\n  #%s %s → main", $1, $2 }' <<<"$REPLY")"
-  release+="$(awk -F'\t' -v self="$head" '
+  release=""
+  while IFS=$'\t' read -r n ref ref_repo; do
+    [[ -n "$n" ]] || continue
+    if [[ "$ref_repo" == "$base_repo" && "$ref" =~ $INTEGRATION ]]; then
+      release+=$'\n'"  #$n $ref → main"
+    else
+      note "#$n $ref from $ref_repo is aimed at main and does not count as a release pull request"
+    fi
+  done <<<"$REPLY"
+  # The release's own bump may merge while its branch is untagged.
+  bump=""; [[ "$head_repo" == "$base_repo" ]] && bump="$head"
+  release+="$(awk -F'\t' -v self="$bump" '
       $2 ~ /^refs\/tags\/v/ { sub(/^refs\/tags\//, "", $2); sub(/\^\{\}$/, "", $2); tag[$2] = 1 }
       $2 ~ /^refs\/heads\/docs\/release-v/ { sub(/^refs\/heads\//, "", $2); b[$2] = 1 }
       END { for (x in b) { v = x; sub(/^docs\/release-/, "", v)
@@ -243,7 +261,7 @@ drop_remote_branch() {
   fi
 }
 
-if [[ "$(field '.head.repo.full_name // ""')" != "$(field .base.repo.full_name)" ]]; then
+if [[ "$head_repo" != "$base_repo" ]]; then
   note "$head is on a fork, left alone"
 elif [[ "$head" =~ ^(main|dev|development)$ ]]; then
   note "$head is a long-lived branch, left alone"
@@ -306,6 +324,6 @@ for n in "${issues[@]}"; do
     sleep "$POLL"
   done
 done
-((${#issues[@]})) || [[ -n "$numbers" && ! "$base" =~ $WATCHED ]] || ok "no issue named"
+((${#issues[@]})) || [[ -n "$numbers" && ! "$base" =~ $INTEGRATION ]] || ok "no issue named"
 
 if ((NOTES)); then echo "done, with $NOTES note(s) above"; else echo "done"; fi

@@ -134,13 +134,20 @@ setup() {
   issue 7 open "do the thing"
 }
 pr() { # pr key=value… : rewrites pull request #5
-  local base=dev head=feature/x body="" mergeable=true kv
+  local base=dev head=feature/x body="" mergeable=true from=Me/Repo kv
   for kv in "$@"; do local "$kv"; done
-  jq -n --arg b "$base" --arg h "$head" --arg body "$body" --argjson m "$mergeable" '{state: "open",
+  jq -n --arg b "$base" --arg h "$head" --arg body "$body" --arg from "$from" --argjson m "$mergeable" '{state: "open",
     merged: false, mergeable: $m, merge_commit_sha: null, title: "A change", body: $body,
-    base: {ref: $b, repo: {full_name: "Me/Repo"}}, head: {ref: $h, sha: "", repo: {full_name: "Me/Repo"}}}' \
+    base: {ref: $b, repo: {full_name: "Me/Repo"}}, head: {ref: $h, sha: "", repo: {full_name: $from}}}' \
     >"$S/state/pr-5.json"
   echo '[{"commit": {"message": "work"}}]' >"$S/state/pr-5-commits.json"
+}
+# open_prs <number>:<repository>:<head>:<base>… : the open pull requests GitHub
+# lists. "deleted" is the repository of a fork that is gone.
+open_prs() {
+  printf '%s\n' "$@" | jq -R 'split(":") | {number: (.[0] | tonumber), base: {ref: .[3], repo: {full_name: "Me/Repo"}},
+    head: {ref: .[2], repo: (if .[1] == "deleted" then null else {full_name: .[1]} end)}}' \
+    | jq -s . >"$S/state/open-prs.json"
 }
 issue() { jq -n --arg s "$2" --arg b "$3" '{state: $s, body: $b}' >"$S/state/issue-$1.json"; }
 comments() { local n=$1; shift; printf '%s\n' "$@" | jq -R '{body: .}' | jq -s . >"$S/state/issue-$n-comments.json"; }
@@ -193,9 +200,43 @@ check "and nothing was merged" not merged_on_github
 setup; release_branch 1.2.3; git -C "$W" tag v1.2.3 dev; git -C "$W" push -q origin v1.2.3; run 5
 check "a tagged, finished release blocks nothing" [ "$RC" = 0 ]
 
-setup; echo '[{"number": 9, "head": {"ref": "dev"}, "base": {"ref": "main"}}]' >"$S/state/open-prs.json"; run 5
-check "an open pull request into main blocks too" [ "$RC" = 1 ]
+setup; open_prs 9:Me/Repo:dev:main; run 5
+check "the release's own pull request into main blocks too" [ "$RC" = 1 ]
 check "the refusal names it" has "#9 dev → main"
+check "and nothing was merged" not merged_on_github
+
+setup; open_prs 9:Me/Repo:development:main; run 5
+check "it blocks in a repository whose integration branch is development" [ "$RC" = 1 ]
+
+setup; open_prs 9:Them/Repo:fix/typo:main; run 5
+check "a fork's pull request into main does not block" [ "$RC" = 0 ]
+check "and a note names it and where it is aimed" has "note: #9 fix/typo from Them/Repo is aimed at main"
+check "and the merge went on" merged_on_github
+
+setup; open_prs 5:Me/Repo:feature/x:dev 9:Them/Repo:fix/typo:dev; run 5
+check "open pull requests into dev block nothing" [ "$RC" = 0 ]
+check "and get no note" not has "#9"
+
+setup; release_branch 1.2.3; open_prs 9:Me/Repo:docs/release-v1.2.3:main; run 5
+check "a release branch aimed at main by mistake still blocks" [ "$RC" = 1 ]
+check "as an untagged release" has "docs/release-v1.2.3, not yet tagged v1.2.3"
+
+setup; open_prs 9:Them/Repo:dev:main; run 5
+check "a fork's branch called dev does not block either" [ "$RC" = 0 ]
+check "and a note names it" has "note: #9 dev from Them/Repo is aimed at main"
+
+setup; open_prs 9:deleted:dev:main; run 5
+check "nor does one whose fork was deleted" [ "$RC" = 0 ]
+check "and the note says so" has "note: #9 dev from a deleted fork is aimed at main"
+
+setup; open_prs 9:Me/Repo:hotfix:main; run 5
+check "nor does another branch of the repository itself" [ "$RC" = 0 ]
+check "and a note names it" has "note: #9 hotfix from Me/Repo is aimed at main"
+
+setup; open_prs 8:Them/Repo:dev:main 9:Me/Repo:dev:main; run 5
+check "a fork's pull request beside the release's does not hide it" [ "$RC" = 1 ]
+check "the refusal names the release" has "#9 dev → main"
+check "and not the fork's" not has "#8 dev → main"
 check "and nothing was merged" not merged_on_github
 
 setup; release_branch 1.2.3; pr head=docs/release-v1.2.3; run 5
@@ -203,6 +244,10 @@ check "the release's own bump merges" [ "$RC" = 0 ]
 check "and its branch is kept, which keeps the release open" [ -n "$(ref "$G" docs/release-v1.2.3)" ]
 pr base=dev head=feature/x body="Closes #7"; run 5
 check "so a merge right after the bump is still refused" [ "$RC" = 1 ]
+
+setup; release_branch 1.2.3; pr head=docs/release-v1.2.3 from=Them/Repo; run 5
+check "a fork's branch named like the release's bump is not taken for it" [ "$RC" = 1 ]
+check "and nothing was merged" not merged_on_github
 
 setup; comments 7 "## Agent Brief" "- [x] done" "- [ ] the screen checked on a phone"; run 5
 check "an unticked box stops the merge" [ "$RC" = 1 ]
