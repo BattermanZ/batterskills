@@ -3,7 +3,7 @@ name: build-app
 description: Build or rebuild a whole app hands-off, from first look to live, with the ticket queue doing the work.
 disable-model-invocation: true
 metadata:
-  version: "1.4.0"
+  version: "1.4.1"
 ---
 
 # Build app
@@ -99,7 +99,7 @@ Done when the repo instructions carry every item of that reference, no ticket fr
 1. Draft the whole set to files, shaped as [`references/ticket-set.md`](references/ticket-set.md) says and written to `to-tickets`' issue template.
 2. Start one fresh agent, with its model pinned, to review the drafts cold and report only, against the decisions file, the prototype and the repo. That review stands in for `to-tickets`' quiz of the user. Apply every finding, or say why one does not hold.
 3. For an app that goes live by itself, show him the going-live ticket's procedure: what is copied aside, the address, how to go back. His yes is the approval its heading records.
-4. File the set as `~/.claude/docs/tickets.md`, "Filing", says: `ready-for-agent`, native blocking edges, and the gate line on each ticket that waits for him (batterlab `ops/agent-tooling/README.md`, "A hands-off run", says which those are).
+4. File the set as `~/.claude/docs/tickets.md`, "Filing", says: `ready-for-agent`, native blocking edges, and the gate line on each ticket that waits for him (batterlab `ops/agent-tooling/ticket-queue.md`, "A hands-off run", says which those are).
 
 Done when every ticket is filed with its edges, and each of the reviewer's findings is applied or answered.
 
@@ -107,7 +107,7 @@ Done when every ticket is filed with its edges, and each of the reviewer's findi
 
 Load `herdr`, split a new pane in the checkout, and start `ticket-queue --hands-off` there with the model and effort of the opening line, as `implement`'s step "Hand on the follow-ups" starts a queue. Give it the stop time (`--stop-at`) and the ceiling (`--ceiling`). The queue checks the ceiling between tickets only, so a run can end one ticket's worth above it. Give it your own session to keep warm too: `--keep-warm` with the value of `HERDR_PANE_ID` in your own shell, written out, because in the new pane that variable names the new pane.
 
-Then add the **follow-up card**, `follow-up add --check`, due 90 minutes after the stop time: the ticket in progress at the stop time is left to finish, and nine tickets in ten take under 82 minutes (464 tickets in the queue's ledgers, December 2026). Its description holds the checkout, where the run's records are (the README section above names the folder), the numbers of the tickets you filed, and the outcomes: the run is over, close the card; it is still on, tell him which ticket is at work and since when.
+Then add the **follow-up card**, `follow-up add --check`, due 90 minutes after the stop time: the ticket in progress at the stop time is left to finish, and nine tickets in ten take under 82 minutes (464 tickets in the queue's ledgers, December 2026). Its description holds the checkout, where the run's records are (`ticket-queue.md`, "Starting a queue", names the folder), the numbers of the tickets you filed, and the outcomes: the run is over, close the card; it is still on, tell him which ticket is at work and since when.
 
 Last, run the **bedtime checks** and report each with its evidence:
 
@@ -122,7 +122,7 @@ Done when each check has its evidence in your message to him.
 
 ## 8. The run
 
-Stay quiet: start nothing by yourself while the queue runs. The queue and its watcher tell him what needs him (README, "A hands-off run").
+Stay quiet: start nothing by yourself while the queue runs. The queue and its watcher tell him what needs him (`ticket-queue.md`, "A hands-off run").
 
 - **A keep-alive message from the watcher** gets the one word it asks for.
 - **When he speaks**, answer from the queue's records and the tracker as they are now.

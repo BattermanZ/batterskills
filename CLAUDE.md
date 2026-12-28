@@ -34,7 +34,7 @@ Three scripts live here because a Claude Code cloud machine reads this repositor
 - `scripts/cloud-setup.sh` prepares a cloud machine for a `ticket-queue --cloud` session: the skills, `ship-pr`, `just`, `shellcheck`, then the repository's own `.claude/cloud-prepare.sh` when it has one. The shared cloud environment's setup script is one fixed line that runs it, so a commit here is how that preparation changes. The service kept a prepared disk for about two days in trial sessions (December 2026), so a change reaches new sessions within that time.
 - `scripts/cloud-session-start.sh` pulls this repository on such a machine. A session runs it first, since the disk it starts from can be about two days old.
 
-The driver that starts those sessions is batterlab's `ops/agent-tooling/ticket-queue`, whose README section "The ticket queue" describes a cloud run.
+The driver that starts those sessions is batterlab's `ops/agent-tooling/ticket-queue`, whose page `ops/agent-tooling/ticket-queue.md` describes a cloud run.
 
 No em-dashes anywhere in this repo's prose. Where a sentence reaches for one, rewrite it with a comma, colon, period, parentheses, or a conjunction, whichever the sentence actually wants. A colon that lands in an unquoted `description:` breaks strict YAML, so quote that description.
 
