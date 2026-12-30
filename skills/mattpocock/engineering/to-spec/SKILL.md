@@ -16,7 +16,7 @@ Read the target repo's `AGENTS.md` and `AGENTS.local.md` if present for its issu
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label (it needs no additional triage) and the marks that fit, `UI` and `no-cloud` ([triage's SKILL.md](../triage/SKILL.md), "The marks `UI` and `no-cloud`").
 
 <spec-template>
 

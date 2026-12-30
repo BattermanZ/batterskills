@@ -51,6 +51,17 @@ These are canonical role names. The actual label strings used in the issue track
 
 State transitions: an unlabeled issue normally goes to `needs-triage` first; from there it moves to `needs-info`, `ready-for-agent`, or `wontfix`. `needs-info` returns to `needs-triage` once the reporter replies. The maintainer can override at any time; flag transitions that look unusual and ask before proceeding.
 
+### The marks `UI` and `no-cloud`
+
+Two marks sit beside the roles. Whoever files or triages a ticket sets each one that fits, in a repo that has the label, and takes it off once it stops fitting. A mark is no state: the ticket still needs its state role.
+
+- **`UI`**: the work changes what people see or do on the app's screens.
+- **`no-cloud`**: a cloud session cannot finish the ticket, so a cloud queue passes over it. One of these is enough:
+  - it needs a **UI prototype**, options drawn on screen for the maintainer to choose from. Such a ticket carries `UI` too, so `needs-a-choice` about a screen always comes with both marks;
+  - it needs something only the maintainer's own machine reaches: real notes or data, the production app, the home network, the build machines, a private forge, a physical device, a follow-up card, or instructions and secrets kept only there.
+
+A screen change with nothing to choose carries `UI` alone: a cloud session has a browser and Docker.
+
 ## Invocation
 
 The maintainer invokes `/triage` and describes what they want in natural language. Interpret the request and act. Examples:
@@ -65,7 +76,7 @@ The maintainer invokes `/triage` and describes what they want in natural languag
 
 Query the issue tracker and present three buckets, oldest first:
 
-1. **Unlabeled**: never triaged.
+1. **Unlabeled**, or carrying only [marks](#the-marks-ui-and-no-cloud): never triaged.
 2. **`needs-triage`**: evaluation in progress.
 3. **`needs-info` with reporter activity since the last triage notes**: needs re-evaluation.
 
@@ -79,7 +90,7 @@ Show counts and a one-line summary per item. Let the maintainer pick.
 
 1. **Gather context.** Read the full issue or PR (body, comments, labels, author, dates; for a PR, the diff too). Parse any prior triage notes so you don't re-ask resolved questions. Explore the codebase using the project's domain glossary, respecting ADRs in the area. Run two checks against the codebase: (a) **redundancy**: search for an existing implementation of the requested behavior by domain concept (not just the request's wording), and report where you looked. If found, it's an already-implemented `wontfix` (step 5). (b) **prior rejection**: read `.out-of-scope/*.md` and surface any that resembles this request.
 
-2. **Recommend.** Tell the maintainer your category and state recommendation with reasoning, plus a brief codebase summary relevant to the request (including whether it's already implemented). When the work will need a *risky* live test (`implement`'s step 1: one that could cut access or lose data for good), propose that test procedure in the same recommendation, so one approval covers both. Any other live test needs no approval and no mention. Wait for direction.
+2. **Recommend.** Tell the maintainer your category and state recommendation with reasoning, the [marks](#the-marks-ui-and-no-cloud) that fit, plus a brief codebase summary relevant to the request (including whether it's already implemented). When the work will need a *risky* live test (`implement`'s step 1: one that could cut access or lose data for good), propose that test procedure in the same recommendation, so one approval covers both. Any other live test needs no approval and no mention. Wait for direction.
 
 3. **Verify the claim.** Before any grilling, check that the claim holds up. For a bug, reproduce it from the reporter's steps. For a PR, confirm the diff does what it claims: check it out, run the relevant tests or commands. Report what happened: confirmed (with code path), failed, or insufficient detail (a strong `needs-info` signal). A confirmed verification makes a much stronger agent brief.
 
@@ -89,7 +100,7 @@ Show counts and a one-line summary per item. Let the maintainer pick.
 
 4. **Grill (if needed).** If the request needs fleshing out, call the Skill tool twice, for "grilling" and "domain-modeling", and grill it into shape one question at a time, sharpening domain terms and updating `GLOSSARY.md`/ADRs inline as decisions land.
 
-5. **Apply the outcome:**
+5. **Apply the outcome**, the marks with it:
    - `ready-for-agent`: post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)). A risky live test the maintainer approved goes in it as an approved live test (AGENT-BRIEF.md, "Approved live test"), so an unattended run can carry it out.
    - `needs-info`: post triage notes (template below).
    - For `wontfix`, close the issue, with the comment depending on *why*:

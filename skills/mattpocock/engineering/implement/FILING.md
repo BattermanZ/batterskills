@@ -27,6 +27,8 @@ Every other fault joins its **area ticket**: the one open ticket that collects a
 
 An area ticket takes the fault when a queue could start it now and it has room: labelled `ready-for-agent`, unassigned, no `Do not start yet` line opening its body, no open blocker, no `no-cloud` label, no local `parked/t<N>` branch, and fewer than 5 faults. When none does, create one, labelled `ready-for-agent` from the start: the user has approved handing every such fault to an agent, and the label holds even when this run ends without shipping. In a repo without that label, an unlabelled area ticket takes the fault, and the final report says so.
 
+Every ticket filed or joined here also carries the marks that fit it, `UI` and `no-cloud` ([triage's SKILL.md](../triage/SKILL.md), "The marks `UI` and `no-cloud`"). An area ticket carries a mark as soon as one of its faults fits it.
+
 A blocker is the tracker's native dependency. Set it before the `ready-for-agent` label, or a queue can take the ticket in between. On Forgejo: `forgejo dependencies <waiting number> <blocking number>`. On GitHub it takes the blocking issue's `id`, not its number: `gh api -X POST repos/<owner>/<repo>/issues/<waiting number>/dependencies/blocked_by -F issue_id=<id>`. If the tracker refuses it, or the two tickets are in different repos, give the waiting ticket the awaiting-approval label and say in its body what it waits for.
 
 ## 4. Write it
@@ -40,7 +42,7 @@ A fault that moves to another ticket takes its box and section along, and the ti
 
 ## 5. Check it
 
-Fetch the ticket back and confirm the label, any blocker, and the fault's box and section are there. If a session took the area ticket meanwhile, take the fault out again and create a new area ticket for it. Record the number in this issue's ledger, or in the final report for spec work.
+Fetch the ticket back and confirm its labels, marks included, any blocker, and the fault's box and section are there. If a session took the area ticket meanwhile, take the fault out again and create a new area ticket for it. Record the number in this issue's ledger, or in the final report for spec work.
 
 ## Outside `/implement`
 
